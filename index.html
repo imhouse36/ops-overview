@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>运营总览</title>
+<style>
+:root{
+  color-scheme:light;
+  --plane:#f4f5f7; --surface:#ffffff; --ring:rgba(11,11,11,.08);
+  --ink:#191919; --ink2:#666666; --ink3:#999999;
+  --grid:#ececec; --axis:#c2c2c2;
+  --s1:#257de0; --s1wash:rgba(37,125,224,.10); --prev:#b8bcc4;
+  --good:#006c10; --goodbg:#e7f5ea; --bad:#d23435; --badbg:#fdeceb; --flat:#666666; --flatbg:#f0f1f3;
+  --warn:#9a6700; --warnbg:#fff6dc;
+  --chip:#eef0f3; --chipon:#191919; --chiponink:#ffffff;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme=light]){
+    color-scheme:dark;
+    --plane:#0b0b0b; --surface:#191919; --ring:rgba(255,255,255,.10);
+    --ink:#efefef; --ink2:#9c9c9c; --ink3:#777;
+    --grid:#2a2a2a; --axis:#474747;
+    --s1:#338ced; --s1wash:rgba(51,140,237,.14); --prev:#5a5e66;
+    --good:#53c556; --goodbg:rgba(83,197,86,.14); --bad:#f07373; --badbg:rgba(240,115,115,.14); --flat:#aaa; --flatbg:#262626;
+    --warn:#e3b341; --warnbg:rgba(227,179,65,.12);
+    --chip:#262626; --chipon:#efefef; --chiponink:#111;
+  }
+}
+:root[data-theme=dark]{
+    color-scheme:dark;
+    --plane:#0b0b0b; --surface:#191919; --ring:rgba(255,255,255,.10);
+    --ink:#efefef; --ink2:#9c9c9c; --ink3:#777;
+    --grid:#2a2a2a; --axis:#474747;
+    --s1:#338ced; --s1wash:rgba(51,140,237,.14); --prev:#5a5e66;
+    --good:#53c556; --goodbg:rgba(83,197,86,.14); --bad:#f07373; --badbg:rgba(240,115,115,.14); --flat:#aaa; --flatbg:#262626;
+    --warn:#e3b341; --warnbg:rgba(227,179,65,.12);
+    --chip:#262626; --chipon:#efefef; --chiponink:#111;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--plane);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1440px;margin:0 auto;padding:0 max(16px,2vw,env(safe-area-inset-right,0px)) 48px max(16px,2vw,env(safe-area-inset-left,0px))}
+
+/* 顶栏 */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--plane) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--ring)}
+.bar{max-width:1440px;margin:0 auto;padding:14px max(16px,2vw,env(safe-area-inset-right,0px)) 14px max(16px,2vw,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+.brand{font-size:19px;font-weight:700;letter-spacing:.5px;white-space:nowrap}
+.brand small{font-weight:500;color:var(--ink2);font-size:13px;margin-left:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:0;background:var(--chip);color:var(--ink);font:inherit;font-size:13.5px;padding:6px 13px;border-radius:999px;cursor:pointer}
+.chip:hover{filter:brightness(.96)}
+.chip.on{background:var(--chipon);color:var(--chiponink);font-weight:600}
+.custom{display:none;align-items:center;gap:6px;font-size:13px;color:var(--ink2)}
+.custom.show{display:flex}
+.custom input{font:inherit;font-size:13px;padding:4px 8px;border-radius:8px;border:1px solid var(--ring);background:var(--surface);color:var(--ink)}
+.period{margin-left:auto;text-align:right;font-size:13px;color:var(--ink2);line-height:1.45}
+.period b{color:var(--ink);font-size:15px}
+
+/* 区块 */
+.sec{display:flex;align-items:baseline;gap:10px;margin:28px 2px 12px}
+.sec h2{font-size:17px;font-weight:700}
+.sec span{color:var(--ink2);font-size:13px}
+.card{background:var(--surface);border-radius:14px;box-shadow:0 0 0 1px var(--ring),0 1px 2px rgba(0,0,0,.03)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(212px,1fr));gap:12px}
+.tile{padding:16px 18px 12px;display:flex;flex-direction:column;min-height:168px}
+.tile .lb{font-size:13.5px;color:var(--ink2);display:flex;justify-content:space-between;gap:6px}
+.tile .lb span{white-space:nowrap}.tile .lb i{font-style:normal;color:var(--ink3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tile .v{font-size:30px;font-weight:650;letter-spacing:-.5px;margin:6px 0 8px;line-height:1.1}
+.tile .v.na{color:var(--ink3);font-size:22px;font-weight:500}
+.dl{display:inline-flex;align-items:center;gap:4px;font-weight:650;font-size:14px;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.dl.good{color:var(--good);background:var(--goodbg)}
+.dl.bad{color:var(--bad);background:var(--badbg)}
+.dl.flat{color:var(--flat);background:var(--flatbg)}
+.dl.na{color:var(--ink3);background:var(--flatbg);font-weight:500}
+.drow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.prev{font-size:12.5px;color:var(--ink2)}
+.note{margin-top:6px;font-size:11.5px;color:var(--warn);background:var(--warnbg);border-radius:6px;padding:2px 7px;align-self:flex-start}
+.spark{margin-top:auto;padding-top:8px;height:40px}
+.spark svg{display:block;width:100%;height:34px;overflow:visible}
+
+/* 图表 */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:1100px){.grid2{grid-template-columns:1fr}}
+@media (max-width:600px){.period{margin-left:0;text-align:left}.tile .v{font-size:26px}.hb{grid-template-columns:18px minmax(0,1fr) 78px 70px}}
+.panel{padding:18px 20px}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.ph h3{font-size:15.5px;font-weight:650}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--ink2)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.minichips .chip{font-size:12.5px;padding:4px 11px}
+#trend{position:relative}
+#trend svg{display:block;width:100%}
+.tip{position:absolute;pointer-events:none;background:var(--surface);box-shadow:0 0 0 1px var(--ring),0 6px 20px rgba(0,0,0,.12);border-radius:10px;padding:9px 12px;font-size:12.5px;min-width:170px;display:none;z-index:5}
+.tip .t{font-weight:650;margin-bottom:4px}
+.tip .r{display:flex;justify-content:space-between;gap:16px;color:var(--ink2)}
+.tip .r b{color:var(--ink);font-variant-numeric:tabular-nums}
+.tip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+
+/* 各店表 */
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{font-weight:500;color:var(--ink2);font-size:12.5px;text-align:right;padding:8px 10px;border-bottom:1px solid var(--axis);white-space:nowrap;cursor:pointer;user-select:none}
+th:first-child,td:first-child{text-align:left}
+th:hover{color:var(--ink)}
+th.on{color:var(--ink);font-weight:650}
+td{padding:9px 10px;border-bottom:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:color-mix(in srgb,var(--s1) 5%,transparent)}
+td .dl{font-size:12.5px;padding:1px 8px}
+.barcell{display:flex;align-items:center;gap:10px;justify-content:flex-end}
+.barcell .track{width:120px;height:8px;border-radius:4px;background:var(--grid);overflow:hidden}
+.barcell .fill{height:100%;background:var(--s1);border-radius:0 4px 4px 0}
+.tablewrap{overflow-x:auto}
+
+/* 商品 / 渠道条 */
+.hb{display:grid;grid-template-columns:22px minmax(0,1fr) 92px 78px;align-items:center;gap:4px 10px;padding:7px 0;border-bottom:1px solid var(--grid)}
+.hb:last-child{border-bottom:0}
+.hb .rk{color:var(--ink3);font-size:12.5px;font-variant-numeric:tabular-nums}
+.hb .nm{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb .nm em{font-style:normal;font-size:11px;color:var(--ink2);background:var(--chip);border-radius:4px;padding:1px 5px;margin-right:6px}
+.hb .track{grid-column:2;height:8px;border-radius:0 4px 4px 0;background:transparent}
+.hb .fill{height:8px;background:var(--s1);border-radius:0 4px 4px 0;min-width:2px}
+.hb .val{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.hb .d{text-align:right}
+.hb .d .dl{font-size:12px;padding:1px 7px}
+.ch{padding:10px 0;border-bottom:1px solid var(--grid)}
+.ch:last-child{border-bottom:0}
+.ch .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13.5px}
+.ch .row{display:grid;grid-template-columns:34px 1fr 84px;align-items:center;gap:8px;font-size:12px;color:var(--ink2);margin:3px 0}
+.ch .row .f{height:10px;border-radius:0 4px 4px 0;min-width:2px}
+.ch .row span:last-child{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.empty{color:var(--ink3);font-size:13px;padding:24px 0;text-align:center}
+footer{margin-top:28px;color:var(--ink3);font-size:12px;line-height:1.8}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand">十三绝 · 运营总览<small id="upd"></small></div>
+  <div class="chips" id="chips"></div>
+  <div class="custom" id="custom"><input type="date" id="cs"> 至 <input type="date" id="ce"></div>
+  <div class="period" id="period"></div>
+</div></header>
+
+<div class="wrap">
+  <div id="sections"></div>
+
+  <div class="sec"><h2>每日走势</h2><span>本期和上期按第几天对齐，鼠标移上去看每天的数</span></div>
+  <div class="card panel">
+    <div class="ph">
+      <div class="chips minichips" id="trendChips"></div>
+      <div class="legend"><span><i style="background:var(--s1)"></i>本期</span><span><i style="background:var(--prev)"></i>上期</span></div>
+    </div>
+    <div id="trend"><div class="tip" id="tip"></div></div>
+  </div>
+
+  <div class="sec"><h2>各店</h2><span>点表头可以排序</span></div>
+  <div class="card panel tablewrap" id="stores"></div>
+
+  <div class="grid2" style="margin-top:12px">
+    <div class="card panel"><div class="ph"><h3>商品核销额 Top 10（美团 + 抖音）</h3></div><div id="prods"></div></div>
+    <div class="card panel"><div class="ph"><h3>投放花费（按渠道）</h3><div class="legend"><span><i style="background:var(--s1)"></i>本期</span><span><i style="background:var(--prev)"></i>上期</span></div></div><div id="chans"></div></div>
+  </div>
+
+  <footer id="foot"></footer>
+</div>
+
+<meta name="robots" content="noindex,nofollow">
+<style>
+[hidden]{display:none!important}
+#gate{position:fixed;inset:0;z-index:100;background:var(--plane);display:flex;align-items:center;justify-content:center;padding:16px}
+#gate form{background:var(--surface);box-shadow:0 0 0 1px var(--ring),0 8px 30px rgba(0,0,0,.08);border-radius:16px;padding:28px 26px;width:100%;max-width:340px}
+#gate h1{font-size:20px;margin-bottom:4px}
+#gate p{color:var(--ink2);font-size:13.5px;margin-bottom:16px}
+#gate input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--axis);background:var(--surface);color:var(--ink)}
+#gate button{margin-top:12px;width:100%;font:inherit;font-size:15px;font-weight:600;padding:10px;border:0;border-radius:10px;background:var(--chipon);color:var(--chiponink);cursor:pointer}
+#gate .err{color:var(--bad);font-size:13px;margin-top:8px;min-height:18px}
+</style>
+<div id="gate" hidden><form id="gateForm"><h1>运营总览</h1><p>请输入查看密码，这台设备之后会记住。</p>
+<input id="gatePw" type="password" autocomplete="current-password" placeholder="密码"><button type="submit">进入</button><div class="err" id="gateErr"></div></form></div>
+<script>
+window.GET_DATA = () => new Promise(async resolve => {
+  const enc = await fetch('data.enc?v=' + Date.now(), { cache: 'no-store' }).then(r => r.json());
+  const b = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  async function open(pw) {
+    try {
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+      const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b(enc.s), iterations: enc.n, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b(enc.i) }, key, b(enc.c))));
+    } catch (e) { return null; }
+  }
+  let saved = null; try { saved = localStorage.getItem('dashpw'); } catch (e) {}
+  if (saved) { const d = await open(saved); if (d) return resolve(d); }
+  const g = document.getElementById('gate'); g.hidden = false; document.getElementById('gatePw').focus();
+  document.getElementById('gateForm').onsubmit = async e => {
+    e.preventDefault(); const pw = document.getElementById('gatePw').value.trim(), err = document.getElementById('gateErr');
+    err.textContent = '解锁中…'; const d = await open(pw);
+    if (!d) { err.textContent = '密码不对，再试一次'; return; }
+    try { localStorage.setItem('dashpw', pw); } catch (e) {}
+    g.hidden = true; resolve(d);
+  };
+});
+</script>
+<script>
+{
+const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+function boot() {
+const D = window.DATA;
+/* ---------- 日期 ---------- */
+const P2 = n => String(n).padStart(2, '0');
+const iso = t => { const d = new Date(t); return `${d.getUTCFullYear()}-${P2(d.getUTCMonth() + 1)}-${P2(d.getUTCDate())}`; };
+const ts = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+const add = (s, n) => iso(ts(s) + n * 864e5);
+const md = s => `${+s.slice(5, 7)}/${+s.slice(8, 10)}`;
+const eom = (y, m) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+function edate(s, k) { let y = +s.slice(0, 4), m = +s.slice(5, 7) - 1 + k; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return `${y}-${P2(m + 1)}-${P2(Math.min(+s.slice(8, 10), eom(y, m)))}`; }
+const span = (a, b) => { const r = []; for (let s = a; s <= b; s = add(s, 1)) r.push(s); return r; };
+const now = new Date(); const TODAY = `${now.getFullYear()}-${P2(now.getMonth() + 1)}-${P2(now.getDate())}`;
+const wd = s => (new Date(ts(s)).getUTCDay() + 6) % 7 + 1;   // 周一=1
+function periodOf(mode) {
+  const t = TODAY; let a, b;
+  if (mode === '近7天') { a = add(t, -7); b = add(t, -1); }
+  else if (mode === '近30天') { a = add(t, -30); b = add(t, -1); }
+  else if (mode === '本周') { a = add(t, 1 - wd(t)); b = t; }
+  else if (mode === '上周') { a = add(t, -wd(t) - 6); b = add(t, -wd(t)); }
+  else if (mode === '本月') { a = t.slice(0, 8) + '01'; b = t; return { a, b, a0: edate(a, -1), b0: edate(b, -1) }; }
+  else if (mode === '上月') { const p = edate(t.slice(0, 8) + '01', -1); a = p; b = add(t.slice(0, 8) + '01', -1); return { a, b, a0: edate(a, -1), b0: add(a, -1) }; }
+  else { a = document.getElementById('cs').value; b = document.getElementById('ce').value; if (!a || !b || a > b) return null; }
+  const n = span(a, b).length; return { a, b, a0: add(a, -n), b0: add(a, -1) };
+}
+
+/* ---------- 数据：按天、按店汇总 ---------- */
+const DAY = {}, HAS = {}, SD = {}, SHAS = {};
+function put(m, h, d, k, v) { if (v == null) return; (m[d] ||= {})[k] = (m[d][k] || 0) + v; (h[k] ||= new Set()).add(d); }
+const SC = ['总实收', '服务收入', '接待量', '新客量', '开充卡现金', '美团引流核销', '美团卡类核销'];
+for (const [d, st, ...v] of D.S) SC.forEach((k, i) => { put(DAY, HAS, d, k, v[i]); put(SD[st] ||= {}, SHAS[st] ||= {}, d, k, v[i]); });
+const CHN = { '美团推广通': '推广通花费', '抖音本地推·门店全域': '本地推花费', '抖音流量通': '流量通花费', '抖音直播投放': '直播投放花费' };
+for (const [d, ch, st, cost, gmv, ord] of D.T) {
+  put(DAY, HAS, d, '总投放', cost); put(DAY, HAS, d, '渠道:' + ch, cost);
+  if (CHN[ch]) put(DAY, HAS, d, CHN[ch], cost);
+  if (ch === '抖音本地推·门店全域') put(DAY, HAS, d, '本地推成交', gmv);
+  if (ch === '美团推广通' && st) put(SD[st] ||= {}, SHAS[st] ||= {}, d, '推广通花费', cost);
+}
+for (const [d, ch, gmv, wo] of D.CH) { put(DAY, HAS, d, '抖音成交', gmv); put(DAY, HAS, d, '抖音核销', wo); if (ch === '直播') put(DAY, HAS, d, '直播成交', gmv); }
+for (const [d, v] of D.BR) put(DAY, HAS, d, '视频带单', v);
+
+/* ---------- 指标定义 ---------- */
+// fmt: ¥ 金额 / n 数量 / ¥2 带两位小数金额 / x 倍数 / % 百分比；cost=花费（涨跌不分好坏）
+const SECS = [
+  ['门店经营', '门店系统，每天按店汇总', [
+    { k: '总实收', fmt: '¥', hint: '含开卡充值' }, { k: '服务收入', fmt: '¥', hint: '到店实际消费' }, { k: '接待量', fmt: 'n' },
+    { k: '客单价', fmt: '¥2', r: ['服务收入', '接待量'], hint: '服务收入 ÷ 接待量' }, { k: '新客量', fmt: 'n' }, { k: '开充卡现金', fmt: '¥' }]],
+  ['美团', '美团后台 + 推广通', [
+    { k: '美团引流核销', fmt: '¥', hint: '不含次卡 / 储值卡' }, { k: '美团卡类核销', fmt: '¥', hint: '次卡 / 储值卡' },
+    { k: '推广通花费', fmt: '¥', cost: 1 }, { k: '推广通回报', fmt: 'x', r: ['美团引流核销', '推广通花费'], hint: '引流核销 ÷ 花费' }]],
+  ['抖音', '抖音来客成交 / 核销明细', [
+    { k: '抖音成交', fmt: '¥' }, { k: '抖音核销率', fmt: '%', r: ['抖音核销', '抖音成交'], pct: 1, hint: '核销 ÷ 成交' },
+    { k: '直播成交', fmt: '¥' }, { k: '视频带单', fmt: '¥' }]],
+  ['投放', '美团推广通 + 抖音本地推 / 流量通 / 直播投放', [
+    { k: '总投放', fmt: '¥', cost: 1 }, { k: '本地推花费', fmt: '¥', cost: 1 }, { k: '本地推 ROI', fmt: 'x', r: ['本地推成交', '本地推花费'], hint: '全域成交 ÷ 花费' },
+    { k: '流量通花费', fmt: '¥', cost: 1 }, { k: '直播投放花费', fmt: '¥', cost: 1 }]],
+];
+const sum = (m, k, days) => days.reduce((s, d) => s + ((m[d] || {})[k] || 0), 0);
+const cov = (h, k, days) => days.filter(d => h[k] && h[k].has(d)).length;
+function val(def, days, m = DAY, h = HAS) {
+  if (def.r) {
+    const [x, y] = def.r, sy = sum(m, y, days), c = Math.min(cov(h, x, days), cov(h, y, days));
+    return { v: sy ? sum(m, x, days) / sy * (def.pct ? 100 : 1) : null, c };
+  }
+  return { v: sum(m, def.k, days), c: cov(h, def.k, days) };
+}
+function fmt(v, f) {
+  if (v == null || isNaN(v)) return '—';
+  if (f === '¥') return Math.abs(v) >= 1e4 ? '¥' + (v / 1e4).toFixed(2) + '万' : '¥' + Math.round(v).toLocaleString();
+  if (f === '¥2') return '¥' + v.toFixed(1);
+  if (f === 'x') return v.toFixed(2);
+  if (f === '%') return v.toFixed(1) + '%';
+  return Math.round(v).toLocaleString();
+}
+function delta(def, cur, prev) {
+  if (cur == null || prev == null || (!def.pct && !prev)) return '<span class="dl na">上期无数据</span>';
+  const ch = def.pct ? cur - prev : (cur / prev - 1) * 100;
+  const cls = Math.abs(ch) < 0.05 ? 'flat' : def.cost ? 'flat' : ch > 0 ? 'good' : 'bad';
+  const unit = def.pct ? ' 个百分点' : '%';
+  return `<span class="dl ${cls}">${ch > 0 ? '▲' : ch < 0 ? '▼' : '■'} ${Math.abs(ch).toFixed(1)}${unit}</span>`;
+}
+function spark(def, days) {
+  const pts = days.map(d => { const x = val(def, [d]); return x.c ? x.v : null; });
+  const ok = pts.filter(v => v != null); if (ok.length < 2) return '';
+  const lo = Math.min(...ok), hi = Math.max(...ok), W = 200, H = 34, n = pts.length;
+  const X = i => n === 1 ? W / 2 : i / (n - 1) * W, Y = v => hi === lo ? H / 2 : H - 3 - (v - lo) / (hi - lo) * (H - 6);
+  let line = '', seg = [];
+  const segs = []; pts.forEach((v, i) => { if (v == null) { if (seg.length) segs.push(seg); seg = []; } else seg.push([X(i), Y(v)]); }); if (seg.length) segs.push(seg);
+  for (const s of segs) {
+    line += `<path d="M${s.map(p => p.map(z => z.toFixed(1)).join(',')).join('L')}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+    if (s.length > 1) line += `<path d="M${s[0][0]},${H}L${s.map(p => p.join(',')).join('L')}L${s[s.length - 1][0]},${H}Z" fill="var(--s1wash)"/>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${line}</svg>`;
+}
+
+/* ---------- 渲染 ---------- */
+let PER, D1, D0;
+function tiles() {
+  document.getElementById('sections').innerHTML = SECS.map(([name, sub, defs]) => `
+    <div class="sec"><h2>${name}</h2><span>${sub}</span></div>
+    <div class="tiles">${defs.map(def => {
+      const c = val(def, D1), p = val(def, D0); const n1 = D1.length, n0 = D0.length;
+      const cur = c.c ? c.v : null, prv = p.c ? p.v : null;
+      let note = '';
+      if (!c.c) note = '本期还没有这项数据';
+      else if (c.c < n1) note = `本期只有 ${c.c}/${n1} 天有数据`;
+      else if (p.c && p.c < n0) note = `上期只有 ${p.c}/${n0} 天有数据，环比仅供参考`;
+      return `<div class="card tile">
+        <div class="lb"><span>${def.k}</span>${def.hint ? `<i>${def.hint}</i>` : ''}</div>
+        <div class="v ${cur == null ? 'na' : ''}">${cur == null ? '暂无数据' : fmt(cur, def.fmt)}</div>
+        <div class="drow">${cur == null ? '' : delta(def, cur, prv)}<span class="prev">上期 ${fmt(prv, def.fmt)}</span></div>
+        ${note ? `<div class="note">${note}</div>` : ''}
+        <div class="spark">${spark(def, D1)}</div></div>`;
+    }).join('')}</div>`).join('');
+}
+
+const TREND = [['总实收', '¥'], ['服务收入', '¥'], ['接待量', 'n'], ['新客量', 'n'], ['开充卡现金', '¥'], ['美团引流核销', '¥'], ['美团卡类核销', '¥'], ['推广通花费', '¥'], ['本地推花费', '¥']];
+let TK = LS.get('trendKey') || '服务收入';
+function trend() {
+  document.getElementById('trendChips').innerHTML = TREND.map(([k]) => `<button class="chip ${k === TK ? 'on' : ''}" data-k="${k}">${k}</button>`).join('');
+  const f = TREND.find(t => t[0] === TK)[1], box = document.getElementById('trend');
+  const n = Math.max(D1.length, D0.length);
+  const s1 = D1.map(d => HAS[TK] && HAS[TK].has(d) ? DAY[d][TK] : null), s0 = D0.map(d => HAS[TK] && HAS[TK].has(d) ? DAY[d][TK] : null);
+  const all = [...s1, ...s0].filter(v => v != null);
+  box.querySelectorAll('svg,.empty').forEach(e => e.remove());
+  if (!all.length) { box.insertAdjacentHTML('beforeend', '<div class="empty">这个周期还没有这项数据</div>'); return; }
+  const W = box.clientWidth || 1000, H = 300, L = 64, R = 16, T = 14, B = 30;
+  const hi0 = Math.max(...all) * 1.08 || 1, step = nice(hi0 / 4), hi = step * 4;
+  const X = i => L + (n === 1 ? (W - L - R) / 2 : i / (n - 1) * (W - L - R)), Y = v => T + (1 - v / hi) * (H - T - B);
+  let g = '';
+  for (let i = 0; i <= 4; i++) { const v = step * i, y = Y(v); g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="${i ? 'var(--grid)' : 'var(--axis)'}"/><text x="${L - 8}" y="${y + 4}" text-anchor="end" font-size="11.5" fill="var(--ink2)">${axisFmt(v, f)}</text>`; }
+  const every = Math.ceil(n / 12);
+  D1.forEach((d, i) => { if (i % every === 0 || i === D1.length - 1) g += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="11.5" fill="var(--ink2)">${md(d)}</text>`; });
+  const path = (s, col, w) => { let out = '', seg = []; const fl = () => { if (seg.length > 1) out += `<path d="M${seg.join('L')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`; else if (seg.length === 1) out += `<circle cx="${seg[0].split(',')[0]}" cy="${seg[0].split(',')[1]}" r="3" fill="${col}"/>`; seg = []; };
+    s.forEach((v, i) => { if (v == null) fl(); else seg.push(`${X(i).toFixed(1)},${Y(v).toFixed(1)}`); }); fl(); return out; };
+  g += path(s0, 'var(--prev)', 2) + path(s1, 'var(--s1)', 2.5);
+  g += `<line id="xh" y1="${T}" y2="${H - B}" stroke="var(--axis)" visibility="hidden"/><circle id="m1" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2" visibility="hidden"/><circle id="m0" r="4.5" fill="var(--prev)" stroke="var(--surface)" stroke-width="2" visibility="hidden"/>`;
+  g += `<rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent" id="hit"/>`;
+  box.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 ${W} ${H}" height="${H}">${g}</svg>`);
+  const svg = box.querySelector('svg'), tip = document.getElementById('tip');
+  svg.querySelector('#hit').onmousemove = e => {
+    const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, i = Math.max(0, Math.min(n - 1, Math.round((x - L) / ((W - L - R) / Math.max(1, n - 1)))));
+    const xh = svg.querySelector('#xh'); xh.setAttribute('x1', X(i)); xh.setAttribute('x2', X(i)); xh.setAttribute('visibility', 'visible');
+    [['m1', s1], ['m0', s0]].forEach(([id, s]) => { const m = svg.querySelector('#' + id); if (s[i] != null) { m.setAttribute('cx', X(i)); m.setAttribute('cy', Y(s[i])); m.setAttribute('visibility', 'visible'); } else m.setAttribute('visibility', 'hidden'); });
+    const ch = s1[i] != null && s0[i] ? ` <span class="dl ${(s1[i] / s0[i] - 1) > 0 ? 'good' : 'bad'}" style="font-size:11.5px;padding:0 6px">${s1[i] >= s0[i] ? '▲' : '▼'} ${Math.abs((s1[i] / s0[i] - 1) * 100).toFixed(1)}%</span>` : '';
+    tip.innerHTML = `<div class="t">第 ${i + 1} 天${ch}</div>
+      <div class="r"><span><i style="background:var(--s1)"></i>本期 ${D1[i] ? md(D1[i]) + ' 周' + '一二三四五六日'[wd(D1[i]) - 1] : ''}</span><b>${s1[i] == null ? '—' : fmt(s1[i], f)}</b></div>
+      <div class="r"><span><i style="background:var(--prev)"></i>上期 ${D0[i] ? md(D0[i]) + ' 周' + '一二三四五六日'[wd(D0[i]) - 1] : ''}</span><b>${s0[i] == null ? '—' : fmt(s0[i], f)}</b></div>`;
+    tip.style.display = 'block'; const px = X(i) * r.width / W; tip.style.left = (px + 16 + 190 > r.width ? px - 206 : px + 16) + 'px'; tip.style.top = '20px';
+  };
+  svg.querySelector('#hit').onmouseleave = () => { tip.style.display = 'none'; ['xh', 'm1', 'm0'].forEach(id => svg.querySelector('#' + id).setAttribute('visibility', 'hidden')); };
+}
+function nice(x) { const p = Math.pow(10, Math.floor(Math.log10(x))), r = x / p; return (r <= 1 ? 1 : r <= 2 ? 2 : r <= 2.5 ? 2.5 : r <= 5 ? 5 : 10) * p; }
+function axisFmt(v, f) { if (v >= 1e4) return (f === '¥' ? '¥' : '') + (v / 1e4).toFixed(v % 1e4 ? 1 : 0) + '万'; return (f === '¥' ? '¥' : '') + v.toLocaleString(); }
+
+const SCOLS = [
+  { k: '服务收入', fmt: '¥', bar: 1 }, { k: '服务收入', d: 1, label: '较上期' }, { k: '接待量', fmt: 'n' }, { k: '接待量', d: 1, label: '较上期' },
+  { k: '客单价', fmt: '¥2', r: ['服务收入', '接待量'] }, { k: '新客量', fmt: 'n' }, { k: '开充卡现金', fmt: '¥' },
+  { k: '美团引流核销', fmt: '¥' }, { k: '推广通花费', fmt: '¥', cost: 1 }, { k: '推广通回报', fmt: 'x', r: ['美团引流核销', '推广通花费'] }];
+let SORT = { i: 0, desc: true };
+function stores() {
+  const rows = Object.keys(SD).map(st => {
+    const cells = SCOLS.map(c => { const a = val(c, D1, SD[st], SHAS[st]), b = val(c, D0, SD[st], SHAS[st]); return { cur: a.c ? a.v : null, prv: b.c ? b.v : null }; });
+    return { st, cells };
+  }).filter(r => r.cells[0].cur || r.cells[0].prv);
+  const key = r => { const c = r.cells[SORT.i], col = SCOLS[SORT.i]; if (col.d) return c.cur != null && c.prv ? c.cur / c.prv - 1 : -1e9; return c.cur ?? -1e9; };
+  rows.sort((a, b) => SORT.desc ? key(b) - key(a) : key(a) - key(b));
+  const mx = Math.max(1, ...rows.map(r => r.cells[0].cur || 0));
+  const el = document.getElementById('stores');
+  if (!rows.length) { el.innerHTML = '<div class="empty">这个周期没有门店数据</div>'; return; }
+  el.innerHTML = `<table><thead><tr><th class="${SORT.i === -1 ? 'on' : ''}">门店</th>${SCOLS.map((c, i) => `<th data-i="${i}" class="${SORT.i === i ? 'on' : ''}">${c.label || c.k}${SORT.i === i ? (SORT.desc ? ' ↓' : ' ↑') : ''}</th>`).join('')}</tr></thead><tbody>${
+    rows.map(r => `<tr><td>${esc(r.st)}</td>${r.cells.map((c, i) => { const col = SCOLS[i];
+      if (col.d) return `<td>${c.cur == null ? '—' : delta(col, c.cur, c.prv)}</td>`;
+      if (col.bar) return `<td><div class="barcell"><b>${fmt(c.cur, col.fmt)}</b><div class="track"><div class="fill" style="width:${(c.cur || 0) / mx * 100}%"></div></div></div></td>`;
+      return `<td>${fmt(c.cur, col.fmt)}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
+  el.querySelectorAll('th[data-i]').forEach(th => th.onclick = () => { const i = +th.dataset.i; SORT = { i, desc: SORT.i === i ? !SORT.desc : true }; stores(); });
+}
+function prods() {
+  const agg = (a, b) => { const m = {}; for (const [d, pf, ty, nm, v] of D.P) if (d >= a && d <= b) { const k = pf + '|' + nm; m[k] = (m[k] || 0) + v; } return m; };
+  const c = agg(D1[0], D1.at(-1)), p = agg(D0[0], D0.at(-1));
+  const top = Object.entries(c).sort((x, y) => y[1] - x[1]).slice(0, 10), mx = top.length ? top[0][1] : 1;
+  document.getElementById('prods').innerHTML = top.length ? top.map(([k, v], i) => { const [pf, nm] = k.split('|');
+    return `<div class="hb"><span class="rk">${i + 1}</span><span class="nm" title="${esc(nm)}"><em>${esc(pf)}</em>${esc(nm)}</span><span class="val">${fmt(v, '¥')}</span><span class="d">${delta({}, v, p[k] || null)}</span>
+      <span></span><div class="track"><div class="fill" style="width:${v / mx * 100}%"></div></div></div>`; }).join('') : '<div class="empty">这个周期没有商品数据</div>';
+}
+function chans() {
+  const names = [...new Set(D.T.map(r => r[1]))];
+  const rows = names.map(ch => ({ ch, c: sum(DAY, '渠道:' + ch, D1), p: sum(DAY, '渠道:' + ch, D0) })).filter(r => r.c || r.p).sort((a, b) => b.c - a.c);
+  const mx = Math.max(1, ...rows.flatMap(r => [r.c, r.p]));
+  const want = ['抖音流量通', '抖音直播投放'].filter(x => !names.includes(x));
+  document.getElementById('chans').innerHTML = (rows.length ? rows.map(r => `<div class="ch"><div class="top"><b>${esc(r.ch)}</b>${delta({ cost: 1 }, r.c, r.p || null)}</div>
+      <div class="row"><span>本期</span><div class="f" style="width:${r.c / mx * 100}%;background:var(--s1)"></div><span>${fmt(r.c, '¥')}</span></div>
+      <div class="row"><span>上期</span><div class="f" style="width:${r.p / mx * 100}%;background:var(--prev)"></div><span>${fmt(r.p, '¥')}</span></div></div>`).join('') : '<div class="empty">这个周期没有投放数据</div>')
+    + (want.length ? `<div class="note" style="margin-top:10px">${want.join('、')} 还没有接入数据</div>` : '');
+}
+
+/* ---------- 周期选择 ---------- */
+const MODES = ['近7天', '近30天', '本周', '上周', '本月', '上月', '自定义'];
+let MODE = new URLSearchParams(location.search).get('mode') || LS.get('mode') || '上周';
+function render() {
+  document.getElementById('chips').innerHTML = MODES.map(m => `<button class="chip ${m === MODE ? 'on' : ''}" data-m="${m}">${m}</button>`).join('');
+  document.getElementById('custom').classList.toggle('show', MODE === '自定义');
+  PER = periodOf(MODE);
+  if (!PER) { document.getElementById('period').innerHTML = '请选择开始和结束日期'; return; }
+  D1 = span(PER.a, PER.b); D0 = span(PER.a0, PER.b0);
+  document.getElementById('period').innerHTML = `<b>${PER.a.replace(/-/g, '/')} – ${md(PER.b)}</b>（${D1.length} 天）<br>对比上期 ${md(PER.a0)} – ${md(PER.b0)}（${D0.length} 天）`;
+  tiles(); trend(); stores(); prods(); chans();
+}
+document.getElementById('chips').onclick = e => { const m = e.target.dataset.m; if (!m) return; MODE = m; LS.set('mode', m);
+  if (m === '自定义' && !document.getElementById('cs').value) { document.getElementById('cs').value = add(D.最新, -6); document.getElementById('ce').value = D.最新; } render(); };
+['cs', 'ce'].forEach(id => document.getElementById(id).onchange = render);
+document.getElementById('trendChips').onclick = e => { const k = e.target.dataset.k; if (!k) return; TK = k; LS.set('trendKey', k); trend(); };
+window.addEventListener('resize', () => { clearTimeout(window._rz); window._rz = setTimeout(trend, 150); });
+document.getElementById('upd').textContent = `数据到 ${md(D.最新)} · 拉取于 ${D.生成时间.slice(5).replace('-', '/')}`;
+document.getElementById('foot').innerHTML = `数据来自飞书「十三绝 · 线上品牌运营部工作台」的“日·”表（${D.最早} ~ ${D.最新}），口径和飞书看板一致：服务收入 = 现金总实收 − 开充卡 + 耗卡金；美团引流核销不含十次卡 / 储值卡。<br>
+  环比 = 本期 ÷ 上期 − 1；核销率看百分点变化。绿色 = 变好，红色 = 变差，花费类只标涨跌不分好坏（灰色）。周期规则：本月对比上月同日期，上月对比上上个整月，其他对比往前同样天数。<br>
+  更新数据：双击本文件夹里的「刷新看板.command」，或让 Claude 说“刷新网页看板”。`;
+render();
+}
+if (window.DATA) boot();
+else (window.GET_DATA ? window.GET_DATA() : fetch('data.json').then(r => r.json())).then(j => { window.DATA = j; boot(); }).catch(() => { document.getElementById('sections').textContent = '数据加载失败，请刷新页面'; });
+}
+</script>
+</body>
+</html>
