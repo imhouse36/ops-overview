@@ -240,7 +240,7 @@ for (const [d, ch, st, cost, gmv, ord] of D.T) {
   if (ch === '抖音本地推·门店全域') put(DAY, HAS, d, '本地推成交', gmv);
   if (ch === '美团推广通' && st) put(SD[st] ||= {}, SHAS[st] ||= {}, d, '推广通花费', cost);
 }
-for (const [d, ch, gmv, wo] of D.CH) { put(DAY, HAS, d, '抖音成交', gmv); put(DAY, HAS, d, '抖音核销', wo); if (ch === '直播') put(DAY, HAS, d, '直播成交', gmv); }
+for (const [d, ch, gmv, wo, ok] of D.CH) { put(DAY, HAS, d, '抖音成交', gmv); put(DAY, HAS, d, '抖音核销', wo); if (ok) put(DAY, HAS, d, '抖音核销·可比', wo); if (ch === '直播') put(DAY, HAS, d, '直播成交', gmv); }
 for (const [d, v] of D.BR) put(DAY, HAS, d, '视频带单', v);
 
 /* ---------- 指标定义 ---------- */
@@ -253,7 +253,7 @@ const SECS = [
     { k: '美团引流核销', fmt: '¥', hint: '不含次卡 / 储值卡' }, { k: '美团卡类核销', fmt: '¥', hint: '次卡 / 储值卡' },
     { k: '推广通花费', fmt: '¥', cost: 1 }, { k: '推广通回报', fmt: 'x', r: ['美团引流核销', '推广通花费'], hint: '引流核销 ÷ 花费' }]],
   ['抖音', '抖音来客成交 / 核销明细', [
-    { k: '抖音成交', fmt: '¥' }, { k: '抖音核销率', fmt: '%', r: ['抖音核销', '抖音成交'], pct: 1, hint: '核销 ÷ 成交' },
+    { k: '抖音成交', fmt: '¥' }, { k: '抖音核销率', fmt: '%', r: ['抖音核销·可比', '抖音成交'], pct: 1, hint: '核销 ÷ 成交' },
     { k: '直播成交', fmt: '¥' }, { k: '视频带单', fmt: '¥' }]],
   ['投放', '美团推广通 + 抖音本地推 / 流量通 / 直播投放', [
     { k: '总投放', fmt: '¥', cost: 1 }, { k: '本地推花费', fmt: '¥', cost: 1 }, { k: '本地推 ROI', fmt: 'x', r: ['本地推成交', '本地推花费'], hint: '全域成交 ÷ 花费' },
@@ -263,8 +263,8 @@ const sum = (m, k, days) => days.reduce((s, d) => s + ((m[d] || {})[k] || 0), 0)
 const cov = (h, k, days) => days.filter(d => h[k] && h[k].has(d)).length;
 function val(def, days, m = DAY, h = HAS) {
   if (def.r) {
-    const [x, y] = def.r, sy = sum(m, y, days), c = Math.min(cov(h, x, days), cov(h, y, days));
-    return { v: sy ? sum(m, x, days) / sy * (def.pct ? 100 : 1) : null, c };
+    const [x, y] = def.r, both = days.filter(d => h[x] && h[x].has(d) && h[y] && h[y].has(d)), sy = sum(m, y, both);
+    return { v: sy ? sum(m, x, both) / sy * (def.pct ? 100 : 1) : null, c: both.length };
   }
   return { v: sum(m, def.k, days), c: cov(h, def.k, days) };
 }
