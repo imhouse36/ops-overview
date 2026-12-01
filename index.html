@@ -240,8 +240,8 @@ for (const [d, ch, st, cost, gmv, ord] of D.T) {
   if (ch === '抖音本地推·门店全域') put(DAY, HAS, d, '本地推成交', gmv);
   if (ch === '美团推广通' && st) put(SD[st] ||= {}, SHAS[st] ||= {}, d, '推广通花费', cost);
 }
-for (const [d, ch, gmv, wo, ok] of D.CH) { put(DAY, HAS, d, '抖音成交', gmv); put(DAY, HAS, d, '抖音核销', wo); if (ok) put(DAY, HAS, d, '抖音核销·可比', wo); if (ch === '直播') put(DAY, HAS, d, '直播成交', gmv); }
-for (const [d, v] of D.BR) put(DAY, HAS, d, '视频带单', v);
+for (const [d, ch, gmv, wo, ok] of D.CH) { put(DAY, HAS, d, '抖音成交', gmv); put(DAY, HAS, d, '抖音核销', wo); if (ok) put(DAY, HAS, d, '抖音核销·可比', wo); }
+for (const [d, v, live] of D.BR) { put(DAY, HAS, d, '视频带单', v); put(DAY, HAS, d, '直播成交', live); }  // 直播成交 = 十三绝官方直播复盘场次
 
 /* ---------- 指标定义 ---------- */
 // fmt: ¥ 金额 / n 数量 / ¥2 带两位小数金额 / x 倍数 / % 百分比；cost=花费（涨跌不分好坏）
@@ -254,7 +254,7 @@ const SECS = [
     { k: '推广通花费', fmt: '¥', cost: 1 }, { k: '推广通回报', fmt: 'x', r: ['美团引流核销', '推广通花费'], hint: '引流核销 ÷ 花费' }]],
   ['抖音', '抖音来客成交 / 核销明细', [
     { k: '抖音成交', fmt: '¥' }, { k: '抖音核销率', fmt: '%', r: ['抖音核销·可比', '抖音成交'], pct: 1, hint: '核销 ÷ 成交' },
-    { k: '直播成交', fmt: '¥' }, { k: '视频带单', fmt: '¥' }]],
+    { k: '直播成交', fmt: '¥', hint: '官方号直播场次' }, { k: '视频带单', fmt: '¥' }]],
   ['投放', '美团推广通 + 抖音本地推 / 流量通 / 直播投放', [
     { k: '总投放', fmt: '¥', cost: 1 }, { k: '本地推花费', fmt: '¥', cost: 1 }, { k: '本地推 ROI', fmt: 'x', r: ['本地推成交', '本地推花费'], hint: '全域成交 ÷ 花费' },
     { k: '流量通花费', fmt: '¥', cost: 1 }, { k: '直播投放花费', fmt: '¥', cost: 1 }]],
