@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>运营总览</title>
 <style>
-/* 运营总览 v3（12-14）：深色、左侧导航、每页只讲一件事；先结论后数字；点门店可看详情。数据 data.js 由 web_dash.py 生成 */
+/* 运营总览 v4（12-17）：每页按“谁好谁差 → 差在哪 → 好在哪 → 要做的”讲，明细放附表；四组分法借美团推广通周报。v3（12-14）：深色、左侧导航、先结论后数字。数据 data.js 由 web_dash.py 生成 */
 :root{
   --bg:#0c0e12; --bg2:#10131a; --panel:#151a22; --panel2:#1a1f29; --panel3:#212836;
   --line:#252c39; --line2:#323b4c;
@@ -201,7 +201,52 @@ main{min-width:0;padding:26px 32px 70px}
 .mbox .it b{color:var(--gold);margin-right:8px}
 .empty{padding:36px;text-align:center;color:var(--dim)}
 
-@media (max-width:1100px){.kpis,.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2,.sv{grid-template-columns:1fr}.slist{position:static}.flow{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}.fs:nth-child(2)::after{display:none}}
+
+/* 12-17 改版：四步（谁好谁差 / 差在哪 / 好在哪 / 本周要做的）+ 四组 */
+.gtag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:0 9px;line-height:21px;white-space:nowrap;vertical-align:1px}
+.g-fix{color:var(--bad);background:var(--badBg)} .g-warn{color:var(--amber);background:var(--amberBg)} .g-watch{color:#8fa6c8;background:rgba(143,166,200,.13)} .g-keep{color:var(--good);background:var(--goodBg)} .g-na{color:var(--dim);background:rgba(142,150,165,.10)}
+.chk{margin-left:auto;border:1px solid rgba(108,193,145,.35);background:var(--goodBg);color:var(--good);border-radius:999px;padding:1px 11px;font-size:12px;letter-spacing:0}
+.chk.warn{border-color:rgba(242,180,79,.35);background:var(--amberBg);color:var(--amber)}
+.chap{margin-top:22px}
+.ct{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:21px;font-weight:700;margin:0 2px 10px;flex-wrap:wrap}
+.ct i{font-style:normal;font-family:var(--sans);width:26px;height:26px;border-radius:50%;background:var(--gold);color:#1b1407;font-size:14px;display:grid;place-items:center}
+.ct span{font-family:var(--sans);font-size:13px;font-weight:400;color:var(--muted)}
+.who{padding:6px 20px}
+.wrow{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.wrow:first-child{border-top:none}
+.wl{font-weight:700;font-size:15px}
+.wl small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.wg{display:flex;flex-direction:column;gap:6px}
+.gl{display:flex;gap:10px;align-items:baseline;font-size:14.5px;line-height:1.7}
+.gl .gtag{flex:none;min-width:62px;text-align:center}
+.li{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px;line-height:1.7;color:var(--text2)}
+.li:first-of-type{border-top:none}
+.li .gtag{flex:none}
+.li b{color:var(--text)}
+.todo{padding:8px 20px}
+.td{display:flex;gap:12px;align-items:baseline;padding:10px 0;border-top:1px dashed var(--line2);font-size:15.5px;line-height:1.75}
+.td:first-child{border-top:none}
+.td .gtag{flex:none}
+.apx{margin:34px 2px 10px;padding-top:14px;border-top:1px dashed var(--line2);font-family:var(--serif);font-size:18px;font-weight:700;color:var(--text2);display:flex;gap:12px;align-items:baseline}
+.apx span{font-family:var(--sans);font-size:12.5px;font-weight:400;color:var(--muted)}
+.say.mt{margin-top:12px} .card h3.mt{margin-top:24px} .nw{white-space:nowrap}
+.tbl.cmp td,.tbl.cmp th{cursor:default}
+.tbl.cmp tbody tr:hover td{background:none}
+.whys{margin-top:8px}
+.flow.f5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.arow:hover rect:first-child{fill:rgba(255,255,255,.03)}
+.chain{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.chain.sub{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.chain .op{align-self:center;font-size:22px;color:var(--muted);font-family:var(--serif)}
+.chain .op.sm{font-size:13px;font-family:var(--sans);width:60px}
+.cn{flex:1;min-width:140px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.cn.bad{border-color:rgba(235,123,112,.55);background:linear-gradient(180deg,var(--badBg),rgba(0,0,0,0)),var(--bg2)}
+.cn.good{border-color:rgba(108,193,145,.45);background:linear-gradient(180deg,var(--goodBg),rgba(0,0,0,0)),var(--bg2)}
+.cn .k{font-size:12.5px;color:var(--muted)} .cn .v{font-family:var(--serif);font-size:22px;font-weight:700;line-height:1.35}
+.cn .p{font-size:12px;color:var(--dim)} .cn .p b{font-weight:700}
+.mbox .it b.ok{color:var(--good)} .mbox .it b.no{color:var(--amber)}
+.shero .nm .gtag{font-family:var(--sans);font-size:13px;vertical-align:6px;margin-left:6px}
+@media (max-width:1100px){.kpis,.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2,.sv{grid-template-columns:1fr}.slist{position:static}.flow{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}.fs:nth-child(2)::after{display:none}.flow.f5{grid-template-columns:repeat(2,minmax(0,1fr))}.wrow{grid-template-columns:1fr}}
 @media (max-width:860px){
   .app{display:block}
   .rail{position:static;height:auto;padding:14px 14px 10px;gap:10px;border-right:0;border-bottom:1px solid var(--line)}
@@ -302,10 +347,11 @@ function put(m, h, d, k, v) { if (v == null) return; (m[d] ||= {})[k] = (m[d][k]
 const SC = ['总实收', '业绩', '接待量', '新客量', '开充卡现金', '美团引流核销', '美团卡类核销', '客数', '耗卡金', '耗赠金', '美团券', '美团新客下单', '抖音核销'];
 for (const [d, st, ...v] of D.S) { if (EXCL.has(st)) continue; SC.forEach((k, i) => { if (v[i] === undefined) return; put(DAY, HAS, d, k, v[i]); put(SD[st] ||= {}, SHAS[st] ||= {}, d, k, v[i]); }); }
 const CHK = { '美团推广通': '推广通', '抖音本地推·门店全域': '本地推', '抖音直播投放': '直播投放', '抖音流量通': '流量通' };
-for (const [d, ch, st, cost, gmv, ord] of D.T) {
+for (const [d, ch, st, cost, gmv, ord, imp, clk] of D.T) {
   const p = CHK[ch]; if (!p) continue;
-  put(DAY, HAS, d, p + '花费', cost); if (gmv != null) put(DAY, HAS, d, p + '成交', gmv); if (ord != null) put(DAY, HAS, d, p + '订单', ord);
-  if (st && !EXCL.has(st)) { put(SD[st] ||= {}, SHAS[st] ||= {}, d, p + '花费', cost); if (ord != null) put(SD[st], SHAS[st], d, p + '订单', ord); if (gmv != null) put(SD[st], SHAS[st], d, p + '成交', gmv); }
+  const vs = [['花费', cost], ['成交', gmv], ['订单', ord], ['曝光', imp], ['点击', clk]];
+  for (const [k, v] of vs) if (v != null) put(DAY, HAS, d, p + k, v);
+  if (st && !EXCL.has(st)) for (const [k, v] of vs) if (v != null) put(SD[st] ||= {}, SHAS[st] ||= {}, d, p + k, v);
 }
 for (const [d, ch, gmv] of D.CH) { put(DAY, HAS, d, '抖音成交', gmv); if (ch === '直播') put(DAY, HAS, d, '直播成交', gmv); }
 for (const [d, v] of D.BR) put(DAY, HAS, d, '视频带单', v);
@@ -318,6 +364,8 @@ const M = {
   业绩: { f: '¥', tip: '现金总实收 - 开充卡 + 耗卡金' }, 客数: { f: 'n', tip: '技师服务客数' }, 客单价: { f: '¥0', r: ['业绩', '客数'] }, 新客量: { f: 'n' },
   开充卡现金: { f: '¥' }, 耗卡金: { f: '¥' }, 耗赠金: { f: '¥', cost: 1 }, 总实收: { f: '¥' },
   推广通花费: { f: '¥', cost: 1 }, 推广通订单: { f: 'n' }, 推广通单均: { f: '¥0', r: ['推广通花费', '推广通订单'], low: 1 },
+  推广通曝光: { f: 'n' }, 推广通点击: { f: 'n' }, 推广通点击率: { f: '%', r: ['推广通点击', '推广通曝光'] }, 推广通点击均价: { f: '¥2', r: ['推广通花费', '推广通点击'], low: 1 }, 推广通转化率: { f: '%', r: ['推广通订单', '推广通点击'] },
+  本地推客单: { f: '¥0', r: ['本地推成交', '本地推订单'] },
   美团券: { f: 'n', tip: '引流下单券数' }, 美团引流核销: { f: '¥' }, 美团回报: { f: 'x', r: ['美团引流核销', '推广通花费'] }, 美团新客下单: { f: 'n' },
   本地推花费: { f: '¥', cost: 1 }, 本地推成交: { f: '¥' }, 本地推订单: { f: 'n' }, 本地推单均: { f: '¥0', r: ['本地推花费', '本地推订单'], low: 1 }, 本地推ROI: { f: 'x', r: ['本地推成交', '本地推花费'] },
   直播投放花费: { f: '¥', cost: 1 }, 直播成交: { f: '¥' }, 视频带单: { f: '¥' }, 抖音成交: { f: '¥' }, 抖音核销: { f: '¥' },
@@ -335,6 +383,8 @@ function fmt(v, f, short) {
   if (v == null || isNaN(v)) return '—';
   if (f === '¥') return Math.abs(v) >= 1e4 ? (short ? '' : '¥') + (v / 1e4).toFixed(Math.abs(v) >= 1e5 ? 1 : 2) + '万' : (short ? '' : '¥') + Math.round(v).toLocaleString();
   if (f === '¥0') return '¥' + Math.round(v).toLocaleString();
+  if (f === '¥2') return '¥' + v.toFixed(2);
+  if (f === '%') return (v * 100).toFixed(2) + '%';
   if (f === 'x') return v.toFixed(1);
   return Math.round(v).toLocaleString();
 }
@@ -364,42 +414,114 @@ function setMode(m, keep) {
 }
 
 /* ================= 每期计算 ================= */
-let P, D1, D0, ROWS, NOTES;
-const pr = (k, m, h) => { const a = V(k, D1, m, h), b = V(k, D0, m, h); return { a: a.c ? a.v : null, b: b.c ? b.v : null, ca: a.c, cb: b.c, p: a.c && b.c ? pct(a.v, b.v) : null }; };
-function storeRow(st) {
-  const g = k => pr(k, SD[st], SHAS[st]);
-  const r = {}; ['业绩', '客数', '客单价', '新客量', '美团券', '美团引流核销', '推广通花费', '推广通订单', '推广通单均', '本地推花费', '本地推订单', '本地推成交', '本地推ROI', '开充卡现金', '耗卡金', '抖音核销', '美团回报'].forEach(k => r[k] = g(k));
-  const w = [], kp = r.客数.p, pp = r.客单价.p;
-  if (kp != null && pp != null) {
-    if (kp < -3 && pp > 3 && pp >= -kp * 0.6) w.push(`客数 ${sg(kp)}，客单价 ${sg(pp)} 补回不少`);
-    else if (kp > 3 && pp > 3) w.push(`客数 ${sg(kp)}、客单价 ${sg(pp)}，两头都涨`);
-    else if (kp < -3 && pp < -3) w.push(`客数 ${sg(kp)}、客单价 ${sg(pp)}，两头都掉`);
-    else w.push(`客数 ${sg(kp)}，客单价 ${sg(pp)}`);
-  }
-  if (r.新客量.p != null && Math.abs(r.新客量.p) >= 20) w.push(`新客 ${sg(r.新客量.p)}`);
-  const tp = r.推广通花费.p, qp = r.美团券.p;
-  if (tp != null && qp != null) {
-    if (tp <= -15 && qp <= -15) w.push(`推广通少花 ${Math.abs(tp).toFixed(0)}%，美团券跟着掉 ${Math.abs(qp).toFixed(0)}%`);
-    else if (tp >= 5 && qp <= -10) w.push(`推广通多花 ${tp.toFixed(0)}%，美团券反降 ${Math.abs(qp).toFixed(0)}%`);
-    else if (tp <= -15 && qp >= -5) w.push(`推广通少花 ${Math.abs(tp).toFixed(0)}%，美团券没掉`);
-    else if (Math.abs(qp) >= 15) w.push(`美团券 ${sg(qp)}`);
-  }
-  if (w.length < 3 && r.推广通订单.a != null && r.推广通花费.a > 400 && r.推广通订单.a <= 5) w.push(`推广通花 ${fmt(r.推广通花费.a, '¥')} 只出 ${r.推广通订单.a} 单`);
-  if (w.length < 3 && r.本地推订单.p != null && r.本地推订单.p <= -50 && r.本地推订单.b >= 20) w.push(`本地推订单 ${sg(r.本地推订单.p)}`);
-  const p = r.业绩.p, grp = p == null ? 'na' : p >= 5 ? 'up' : p > -5 ? 'flat' : p > -10 ? 'mid' : 'down';
-  return { st, r, why: w.slice(0, 3).join('；'), grp };
+let P, D1, D0, ROWS, NOTES, CHECKS, TOT, PROMO;
+const prD = (k, d1, d0, m, h) => { const a = V(k, d1, m, h), b = V(k, d0, m, h); return { a: a.c ? a.v : null, b: b.c ? b.v : null, ca: a.c, cb: b.c, p: a.c && b.c ? pct(a.v, b.v) : null }; };
+const pr = (k, m, h) => prD(k, D1, D0, m, h);
+
+/* ---- 四组（12-17 借美团推广通周报的分法：比整体 × 比上期） ---- */
+const GRP = { fix: '先调', warn: '预警', watch: '盯着', keep: '保持', na: '不分组' };
+const GCOL = { fix: 'var(--bad)', warn: 'var(--amber)', watch: '#8fa6c8', keep: 'var(--good)', na: 'var(--dim)' };
+const GORD = ['fix', 'warn', 'watch', 'keep', 'na'];
+const gtag = (g, n) => `<span class="gtag g-${g}">${GRP[g]}${n != null ? ' ' + n : ''}</span>`;
+const LAG = -5;      // 业绩涨跌比整体差 5 个点以上 = 跑输整体
+const MINSP = 100;   // 推广这一期花不到 100 元的店不分组
+// 门店业绩：各店规模不同，不比高低，拿“涨跌幅”跟整体比；本期、上期各算一次
+function relOf(p) {
+  if (!p) return {};
+  const d1 = span(p.a, p.b), d0 = span(p.a0, p.b0), tot = prD('业绩', d1, d0).p, out = {};
+  if (tot == null) return out;
+  for (const st of STORES) { const x = prD('业绩', d1, d0, SD[st], SHAS[st]); if (x.p != null) out[st] = x.p - tot; }
+  return out;
 }
+const yjGroup = (now, prev) => now == null ? 'na' : now <= LAG ? (prev != null && prev <= LAG ? 'fix' : 'warn') : (prev != null && prev <= LAG ? 'watch' : 'keep');
+// 每单成本：比整体贵 10% 以上算“贵”（差几块钱不算）× 比上期变了 10% 以上没有
+const costGroup = (a, b, o) => a == null || o == null ? 'na' : a > o * 1.1 ? (b != null && a <= b * 0.9 ? 'watch' : 'fix') : (b != null && a >= b * 1.1 ? 'warn' : 'keep');
+
+const CHAIN = ['客数', '客单价', '新客量', '美团券', '抖音核销'];
+const LN = { 客数: '客数', 客单价: '客单价', 新客量: '新客', 美团券: '美团券', 抖音核销: '抖音核销' };
+function storeRow(st, REL, REL0) {
+  const g = k => pr(k, SD[st], SHAS[st]);
+  const r = {}; ['业绩', '客数', '客单价', '新客量', '美团券', '美团引流核销', '推广通花费', '推广通订单', '推广通单均', '推广通点击率', '推广通点击均价', '推广通转化率', '本地推花费', '本地推订单', '本地推成交', '本地推ROI', '开充卡现金', '耗卡金', '抖音核销', '美团回报'].forEach(k => r[k] = g(k));
+  const rel = REL[st] ?? null, rel0 = REL0[st] ?? null, grp = yjGroup(rel, rel0);
+  // 拆链：每一环的涨跌 − 整体同一环的涨跌（百分点）
+  const d = { 业绩: rel }; for (const k of CHAIN) d[k] = r[k].p != null && TOT[k].p != null ? r[k].p - TOT[k].p : null;
+  const ink = k => `${LN[k]} ${sg(r[k].p)}（整体 ${sg(TOT[k].p)}）`;
+  const w = []; let act = null;
+  if (rel != null) {
+    const bad = rel < 0, pick = ks => ks.filter(k => d[k] != null).sort((a, b) => bad ? d[a] - d[b] : d[b] - d[a])[0];
+    const link = pick(['客数', '客单价']);
+    w.push(rel <= LAG ? `跑输整体 ${Math.abs(rel).toFixed(0)} 个点` : rel >= 5 ? `跑赢整体 ${rel.toFixed(0)} 个点` : '和整体差不多');
+    if (link && Math.abs(d[link]) >= 3) {
+      w.push(`主要在${ink(link)}`);
+      if (link === '客数') {
+        const sub = pick(['新客量', '美团券', '抖音核销']);
+        if (sub && Math.abs(d[sub]) >= 10 && (bad ? d[sub] < 0 : d[sub] > 0)) { w.push(`客数里${ink(sub)}`); act = { 美团券: 'mt', 抖音核销: 'dy', 新客量: 'new' }[sub]; }
+        else act = 'old';
+      } else act = 'aov';
+    }
+    if (rel0 != null && Math.abs(rel0) >= 5) w.push(`上期也${rel0 < 0 ? '跑输' : '跑赢'} ${Math.abs(rel0).toFixed(0)} 个点`);
+  }
+  return { st, r, rel, rel0, d, grp, act, why: w.join('；') };
+}
+
+/* ---- 推广：每家店的每单成本分四组，拆开看贵在哪一环 ---- */
+function promoRows(ch) {
+  const o = pr(ch + '单均').a, out = [];
+  for (const st of STORES) {
+    const g = k => pr(k, SD[st], SHAS[st]);
+    const sp = g(ch + '花费'); if (!sp.a || sp.a < MINSP) continue;
+    const x = { st, ch, sp, od: g(ch + '订单'), c: g(ch + '单均') };
+    if (ch === '推广通') ['点击率', '点击均价', '转化率'].forEach(k => x[k] = g(ch + k)); else { x.roi = g('本地推ROI'); x.kd = g('本地推客单'); }
+    x.zero = !x.od.a; x.grp = x.zero ? 'fix' : costGroup(x.c.a, x.c.b, o);
+    Object.assign(x, ch === '推广通' ? tgWhy(x) : bdWhy(x));
+    out.push(x);
+  }
+  return out.sort((a, b) => GORD.indexOf(a.grp) - GORD.indexOf(b.grp) || (b.zero - a.zero) || (b.c.a ?? 1e9) - (a.c.a ?? 1e9));
+}
+// 每单推广费 = 点击均价 ÷ 转化率：比整体贵（或便宜）主要是哪一环拉开的
+function tgWhy(x) {
+  if (x.zero) return { cause: 'zero', why: `花了 ${fmt(x.sp.a, '¥')}，一单没出` };
+  const oc = pr('推广通点击均价').a, ov = pr('推广通转化率').a, cpc = x.点击均价.a, cvr = x.转化率.a;
+  if (cpc == null || cvr == null || !oc || !ov || !cvr) return { cause: null, why: '' };
+  const lc = Math.log(cpc / oc), lv = Math.log(ov / cvr), worse = x.c.a > pr('推广通单均').a;
+  const cause = worse ? (lv >= lc ? 'cvr' : 'cpc') : (lv <= lc ? 'cvr' : 'cpc');
+  const t1 = `转化率 ${fmt(cvr, '%')}（整体 ${fmt(ov, '%')}${x.转化率.p != null ? `，比上期 ${sg(x.转化率.p)}` : ''}）`;
+  const t2 = `点击均价 ${fmt(cpc, '¥2')}（整体 ${fmt(oc, '¥2')}${x.点击均价.p != null ? `，比上期 ${sg(x.点击均价.p)}` : ''}）`;
+  return { cause, why: `每单 ${fmt(x.c.a, '¥0')}${x.c.p != null ? `（比上期 ${sg(x.c.p)}）` : ''}，${worse ? '贵' : '省'}在${cause === 'cvr' ? (worse ? '点进来不下单' : '点进来下单的多') : (worse ? '点击贵' : '点击便宜')}：${cause === 'cvr' ? t1 + '；' + t2 : t2 + '；' + t1}` };
+}
+function bdWhy(x) {
+  if (x.zero) return { cause: 'zero', why: `花了 ${fmt(x.sp.a, '¥')}，一单没出` };
+  const o = pr('本地推单均').a, ro = pr('本地推ROI').a;
+  return { cause: 'cost', why: `每单 ${fmt(x.c.a, '¥0')}（整体 ${fmt(o, '¥0')}${x.c.p != null ? `，比上期 ${sg(x.c.p)}` : ''}），ROI ${fmt(x.roi.a, 'x')}（整体 ${fmt(ro, 'x')}）` };
+}
+// 两组合计后比各环节（好店好在哪）
+function grpAgg(rows, ch, g) {
+  const xs = rows.filter(x => x.grp === g); if (!xs.length) return null;
+  const s = k => xs.reduce((t, x) => t + V(ch + k, D1, SD[x.st], SHAS[x.st]).v, 0), sp = s('花费'), od = s('订单'), clk = s('点击'), imp = s('曝光');
+  return { n: xs.length, 点击率: imp ? clk / imp : null, 点击均价: clk ? sp / clk : null, 转化率: clk ? od / clk : null, 单均: od ? sp / od : null };
+}
+
 function compute() {
   P = LIST[IDX]; D1 = span(P.a, P.b); D0 = span(P.a0, P.b0);
-  ROWS = STORES.map(storeRow).filter(x => x.r.业绩.a || x.r.业绩.b).sort((a, b) => (b.r.业绩.p ?? -999) - (a.r.业绩.p ?? -999));
-  NOTES = [];
-  if (!P.full) NOTES.push(`这${P.unit}还没过完：只看 ${md(P.a)}–${md(P.b)}，和上${P.unit}同样的 ${D1.length} 天比`);
-  for (const [k, l] of [['业绩', '门店业绩'], ['客数', '客数'], ['推广通花费', '美团推广通'], ['本地推花费', '抖音本地推'], ['抖音成交', '抖音成交']]) {
-    const x = pr(k); if (!x.ca) NOTES.push(`本期没有${l}数据`); else if (x.ca < D1.length) NOTES.push(`本期${l}只有 ${x.ca}/${D1.length} 天有数`); else if (x.cb != null && x.cb < D0.length) NOTES.push(`上期${l}只有 ${x.cb}/${D0.length} 天有数，涨跌只作参考`);
+  TOT = {}; for (const k of ['业绩', ...CHAIN]) TOT[k] = pr(k);
+  const REL = relOf(P), REL0 = relOf(LIST[IDX - 1]);
+  ROWS = STORES.map(st => storeRow(st, REL, REL0)).filter(x => x.r.业绩.a || x.r.业绩.b).sort((a, b) => (b.r.业绩.p ?? -999) - (a.r.业绩.p ?? -999));
+  PROMO = { 推广通: promoRows('推广通'), 本地推: promoRows('本地推') };
+  // 数据检查：每个来源本期、上期是不是每天都有数，有没有异常高的日子
+  CHECKS = [];
+  CHECKS.push(P.full ? { ok: 1, name: '这一期过完了', detail: `${md(P.a)}–${md(P.b)} 共 ${D1.length} 天` } : { ok: 0, name: `这${P.unit}还没过完`, detail: `只看 ${md(P.a)}–${md(P.b)}，和上${P.unit}同样的 ${D1.length} 天比` });
+  for (const [k, l] of [['业绩', '门店业绩（PK 表）'], ['客数', '客数（技师看板）'], ['美团券', '美团券'], ['推广通花费', '美团推广通花费'], ['推广通点击', '推广通曝光、点击'], ['本地推花费', '抖音本地推'], ['抖音核销', '抖音核销']]) {
+    const x = pr(k);
+    if (!x.ca) CHECKS.push({ ok: 0, name: l, detail: '本期没有数据' });
+    else if (x.ca < D1.length) CHECKS.push({ ok: 0, name: l, detail: `本期只有 ${x.ca}/${D1.length} 天有数` });
+    else if (x.cb != null && x.cb < D0.length) CHECKS.push({ ok: 0, name: l, detail: `上期只有 ${x.cb}/${D0.length} 天有数，涨跌只作参考` });
+    else CHECKS.push({ ok: 1, name: l, detail: `本期、上期每天都有数` });
   }
-  for (const [h0, h1, nm] of [['2026-10-01', '2026-10-07', '国庆']]) { if (P.a <= h1 && h0 <= P.b) NOTES.push(`本期含${nm}（${md(h0)}–${md(h1)}）`); else if (P.a0 <= h1 && h0 <= P.b0) NOTES.push(`上期含${nm}（${md(h0)}–${md(h1)}），比它会显得跌得多`); }
-  const all = span(P.a0, P.b), vals = all.map(d => (DAY[d] || {}).业绩).filter(v => v != null).sort((a, b) => a - b), med = vals[Math.floor(vals.length / 2)];
-  all.forEach(d => { const v = (DAY[d] || {}).业绩; if (v != null && med && v > med * 1.6) NOTES.push(`${md(d)}（${WK(d)}）业绩 ${fmt(v, '¥')}，是这段时间平常的 ${(v / med).toFixed(1)} 倍，可能重复导入，要核对`); });
+  for (const [h0, h1, nm] of [['2026-10-01', '2026-10-07', '国庆']]) { if (P.a <= h1 && h0 <= P.b) CHECKS.push({ ok: 0, name: '节假日', detail: `本期含${nm}（${md(h0)}–${md(h1)}）` }); else if (P.a0 <= h1 && h0 <= P.b0) CHECKS.push({ ok: 0, name: '节假日', detail: `上期含${nm}（${md(h0)}–${md(h1)}），比它会显得跌得多` }); }
+  const all = span(P.a0, P.b), vals = all.map(d => (DAY[d] || {}).业绩).filter(v => v != null).sort((a, b) => a - b), med = vals[Math.floor(vals.length / 2)], odd = [];
+  all.forEach(d => { const v = (DAY[d] || {}).业绩; if (v != null && med && v > med * 1.6) odd.push(`${md(d)}（${WK(d)}）业绩 ${fmt(v, '¥')}，是平常的 ${(v / med).toFixed(1)} 倍，可能重复导入`); });
+  CHECKS.push(odd.length ? { ok: 0, name: '异常高的日子', detail: odd.join('；') } : { ok: 1, name: '异常高的日子', detail: '没有（单日业绩都不到中位数的 1.6 倍）' });
+  NOTES = CHECKS.filter(c => !c.ok).map(c => `${c.name}：${c.detail}`);
 }
 /* 一串期次（走势、迷你图用） */
 function series(k, n, m, h) {
@@ -456,13 +578,73 @@ function rail() {
   $('pdates').innerHTML = `${md(P.a)}（${WK(P.a)}）– ${md(P.b)}（${WK(P.b)}）${P.full ? '' : ' · 未满'}<small>${vsTxt()}</small>`;
   $('stats').innerHTML = [['业绩', '业绩'], ['客数', '客数'], ['客单价', '客单价'], ['新客量', '新客']].map(([k, l]) => { const x = pr(k);
     return `<div class="stat"><div class="k">${l}</div><div class="v">${fmt(x.a, M[k].f)}</div><div class="d">${dt(k, x.p)} <span style="color:var(--dim)">较${P.pname}</span></div></div>`; }).join('');
-  const bad = ROWS.filter(x => x.grp === 'down').length;
-  $('nav').innerHTML = VIEWS.map(([v, l, ic], i) => `<button class="${v === VIEW ? 'on' : ''}" data-act="view:${v}"><span class="ic">${ic}</span>${l}${v === 'stores' && bad ? `<span class="cnt" title="跌超 10% 的店">${bad}</span>` : ''}<kbd>${i + 1}</kbd></button>`).join('');
+  const bad = ROWS.filter(x => x.grp === 'fix').length;
+  $('nav').innerHTML = VIEWS.map(([v, l, ic], i) => `<button class="${v === VIEW ? 'on' : ''}" data-act="view:${v}"><span class="ic">${ic}</span>${l}${v === 'stores' && bad ? `<span class="cnt" title="先调的店（连续两期跑输整体）">${bad}</span>` : ''}<kbd>${i + 1}</kbd></button>`).join('');
   $('noteBtn').textContent = NOTES.length ? `数据提醒 ${NOTES.length}` : '数据提醒'; $('noteBtn').classList.toggle('warn', NOTES.length > 0);
   $('bsub').textContent = `${STORES.length} 家店 · 数据到 ${md(LAST)}`;
   $('upd').textContent = `拉取于 ${D.生成时间.slice(5).replace('-', '/')} · ← → 翻期 · 1–5 换页`;
 }
 
+/* 箭头图：一行一家店，空心点 = 上期，箭头 = 本期，金色虚线 = 整体（借推广通周报） */
+function arrowChart(rows, o, f) {
+  if (!rows.length) return `<div class="empty">这一期没有花费超过 ¥${MINSP} 的店</div>`;
+  const W = Math.max(340, CW('full')), RH = 30, T = 30, H = T + rows.length * RH + 6, L = 104, R = 170;
+  const vals = rows.flatMap(x => [x.c.a, x.c.b]).filter(v => v != null && isFinite(v)).concat(o ? [o] : []);
+  const hi = Math.max(1, ...vals) * 1.06, X = v => L + v / hi * (W - L - R);
+  let g = '';
+  rows.forEach((x, i) => {
+    const y = T + i * RH + RH / 2, col = GCOL[x.grp];
+    if (i && x.grp !== rows[i - 1].grp) g += `<line x1="0" x2="${W}" y1="${y - RH / 2}" y2="${y - RH / 2}" stroke="var(--line)"/>`;
+    g += `<g data-act="store:${esc(x.st)}" class="arow"><rect x="0" y="${y - RH / 2}" width="${W}" height="${RH}" fill="transparent"/>`;
+    g += `<rect x="0" y="${y - 9}" width="34" height="18" rx="9" fill="${col}" opacity=".18"/><text x="17" y="${y + 4}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${col}">${GRP[x.grp]}</text>`;
+    g += `<text x="42" y="${y + 4.5}" font-size="13.5" fill="var(--text)">${esc(short(x.st))}</text>`;
+    if (x.zero) g += `<text x="${L}" y="${y + 4.5}" font-size="13" fill="var(--bad)">花了 ${fmt(x.sp.a, '¥')}，一单没出</text>`;
+    else {
+      const a = x.c.a, b = x.c.b, xa = X(a);
+      if (b != null) {
+        const xb = X(b), dir = xa >= xb ? 1 : -1;
+        g += `<circle cx="${xb}" cy="${y}" r="4" fill="var(--panel)" stroke="var(--muted)" stroke-width="1.5"/>`;
+        if (Math.abs(xa - xb) > 12) g += `<line x1="${xb + dir * 5}" x2="${xa - dir * 8}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="2.2"/><path d="M${xa} ${y} l${-dir * 9} -5 v10 z" fill="${col}"/>`;
+        else g += `<circle cx="${xa}" cy="${y}" r="5" fill="${col}"/>`;
+      } else g += `<circle cx="${xa}" cy="${y}" r="5" fill="${col}"/>`;
+      g += `<text x="${W - R + 14}" y="${y + 4.5}" font-size="13.5" font-weight="700" fill="var(--text)">${fmt(a, f)}</text>`;
+      g += `<text x="${W - 4}" y="${y + 4.5}" text-anchor="end" font-size="12" fill="var(--muted)">${b != null ? `上期 ${fmt(b, f)} <tspan fill="${x.c.p >= 10 ? 'var(--bad)' : x.c.p <= -10 ? 'var(--good)' : 'var(--muted)'}">${sg(x.c.p)}</tspan>` : '上期没投'}</text>`;
+    }
+    g += `<title>${esc(x.st)}：${GRP[x.grp]}。${esc(x.why || '')}</title></g>`;
+  });
+  if (o) g += `<line x1="${X(o)}" x2="${X(o)}" y1="${T - 6}" y2="${H - 2}" stroke="var(--gold2)" stroke-dasharray="4 4"/><text x="${X(o)}" y="${T - 12}" text-anchor="middle" font-size="12" fill="var(--gold)">整体 ${fmt(o, f)}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+}
+const sLnk = x => `<button class="lnk" data-act="store:${esc(x.st)}">${esc(short(x.st))}</button>`;
+const chips = rows => GORD.filter(g => g !== 'na').map(g => { const xs = rows.filter(x => x.grp === g); return xs.length ? `<div class="gl">${gtag(g, xs.length)}<span>${xs.map(sLnk).join('、')}</span></div>` : ''; }).join('');
+// 好店 vs 先调的店：推广通各环节合计比
+function tgCompare() {
+  const tg = PROMO.推广通, K = grpAgg(tg, '推广通', 'keep'), F = grpAgg(tg, '推广通', 'fix');
+  if (!K || !F) return null;
+  const its = [['点击率', '点击率', '%', 0], ['点击均价', '点击均价', '¥2', 1], ['转化率', '点击转化率', '%', 0], ['单均', '每单推广费', '¥0', 1]];
+  const rows = its.map(([k, l, f, low]) => { const a = K[k], b = F[k], r = a && b ? a / b : null, good = r == null ? null : low ? r < 0.97 : r > 1.03;
+    return `<tr><td>${l}</td><td class="${good ? 'up' : ''}">${fmt(a, f)}</td><td>${fmt(b, f)}</td><td class="fl">${r == null ? '—' : r >= 1 ? `高 ${r.toFixed(1)} 倍` : `低 ${((1 - r) * 100).toFixed(0)}%`}</td></tr>`; }).join('');
+  let say = '';
+  const rv = K.转化率 && F.转化率 ? K.转化率 / F.转化率 : null, rc = K.点击均价 && F.点击均价 ? K.点击均价 / F.点击均价 : null;
+  if (rv && rv >= 1.3) say = `保持组的点击转化率是先调组的 ${rv.toFixed(1)} 倍${rc && rc > 1.03 ? '，点击均价反而更高：好店不是靠点击便宜，而是点进来下单的多' : ''}。`;
+  else if (rc && rc <= 0.8) say = `保持组的点击均价比先调组低 ${((1 - rc) * 100).toFixed(0)}%，好店主要省在点击便宜。`;
+  const best = tg.filter(x => x.grp === 'keep' && x.转化率.a).sort((a, b) => b.转化率.a - a.转化率.a).slice(0, 3);
+  if (best.length) say += `转化率最高的：${best.map(x => `${sLnk(x)}（${fmt(x.转化率.a, '%')}）`).join('、')}，拿它们的团购页、评价去对照先调的店。`;
+  return { html: `<table class="tbl cmp"><thead><tr><th>推广通</th><th>保持组 ${K.n} 家</th><th>先调组 ${F.n} 家</th><th>保持比先调</th></tr></thead><tbody>${rows}</tbody></table>`, say };
+}
+// 本周要做的：按规则出初稿（周会前人再补判断）
+function todos() {
+  const out = [], tg = PROMO.推广通, bd = PROMO.本地推;
+  const ACT = { mt: '美团券跑输整体 —— 查美团团购页（价格、评价、详情图）和推广通', dy: '抖音核销跑输整体 —— 查抖音团购和本地推', new: '新客跑输整体 —— 查美团、抖音的引流团购', old: '线上券没怎么掉、客人还是少了 —— 问店长：老客回店、排班、技师', aov: '客单价跑输整体 —— 看加钟、项目搭配和开卡' };
+  const by = {}; ROWS.filter(x => (x.grp === 'fix' || x.grp === 'warn') && x.act).forEach(x => (by[x.act] ||= []).push(x));
+  for (const [k, xs] of Object.entries(by)) out.push([xs.some(x => x.grp === 'fix') ? 'fix' : 'warn', `<b>门店</b> ${xs.map(x => `${sLnk(x)}${x.grp === 'fix' ? '（连续两期）' : ''}`).join('、')}：${ACT[k]}`]);
+  const z = tg.filter(x => x.zero); if (z.length) out.push(['fix', `<b>推广通</b> ${z.map(x => `${sLnk(x)}（${fmt(x.sp.a, '¥')}）`).join('、')} 花了钱没出单 —— 去后台看计划是不是该停、该换`]);
+  const cv = tg.filter(x => x.grp === 'fix' && x.cause === 'cvr'); if (cv.length) out.push(['fix', `<b>推广通</b> ${cv.map(x => `${sLnk(x)}（${fmt(x.c.a, '¥0')}/单）`).join('、')} 贵在点进来不下单 —— 先查团购价格、评价、详情图，不急着改出价`]);
+  const cc = tg.filter(x => x.grp === 'fix' && x.cause === 'cpc'); if (cc.length) out.push(['fix', `<b>推广通</b> ${cc.map(x => `${sLnk(x)}（${fmt(x.c.a, '¥0')}/单）`).join('、')} 贵在点击单价 —— 看出价和关键词，停掉贵词`]);
+  const bf = bd.filter(x => x.grp === 'fix'); if (bf.length) out.push(['fix', `<b>本地推</b> ${bf.map(x => `${sLnk(x)}（${x.zero ? '没出单' : fmt(x.c.a, '¥0') + '/单'}）`).join('、')} 比整体贵 —— 换素材，或把预算挪给保持组的店`]);
+  const wn = [...tg, ...bd].filter(x => x.grp === 'warn'); if (wn.length) out.push(['warn', `<b>推广</b> ${wn.map(x => `${sLnk(x)}（${x.ch}，每单比上期 ${sg(x.c.p)}）`).join('、')} —— 还比整体便宜，但在变贵，下周再看一次`]);
+  return out.slice(0, 7);
+}
 function home() {
   const y = pr('业绩'), k = pr('客数'), p = pr('客单价'), n = pr('新客量'), tp = pr('推广通花费'), q = pr('美团券'), cpa = pr('推广通单均'), bd = pr('本地推花费'), bo = pr('本地推订单'), roi = pr('本地推ROI');
   const unit = P.unit, word = v => v >= 0 ? '多' : '少';
@@ -478,28 +660,41 @@ function home() {
   const pw = pct(sm(false, 1), sm(false, 2)), pe = pct(sm(true, 1), sm(true, 2));
   if (MODE === '周' && pw != null && pe != null && Math.abs(pw - pe) >= 8) what += `${Math.abs(pe) > Math.abs(pw) ? '变化在周末' : '变化在工作日'}：周六日 <span class="${pe < 0 ? 'dn' : 'up'}">${sg(pe)}</span>，周一到周五 <span class="${pw < 0 ? 'dn' : 'up'}">${sg(pw)}</span>。`;
   if (n.a != null) what += `新客 ${fmt(n.a, 'n')} 人（${dt('新客量', n.p)}）。`;
-  const L = (arr, k2 = '业绩') => arr.map(x => `<button class="lnk" data-act="store:${esc(x.st)}">${esc(short(x.st))}</button> <span class="${cls(k2, x.r[k2].p)}">${sg(x.r[k2].p)}</span>`).join('、');
-  const up = ROWS.filter(x => x.grp === 'up'), dn = ROWS.filter(x => x.grp === 'down').reverse();
-  let notes = '';
-  if (dn.length) notes += `<div class="note bad"><b>要查</b>跌超 10%：${L(dn)}。${dn[0].why ? `最差的${short(dn[0].st)}：${esc(dn[0].why)}。` : ''}</div>`;
-  if (up.length) notes += `<div class="note good"><b>做得好</b>${L(up)}${up[0].why ? `。${short(up[0].st)}：${esc(up[0].why)}` : ''}。</div>`;
-  const pm = [tp.a != null ? `美团推广通花费 ${dt('推广通花费', tp.p)}，美团券 ${dt('美团券', q.p)}，每单推广费 ${fmt(cpa.b, '¥0')} → ${fmt(cpa.a, '¥0')}` : '',
-    bd.a != null ? `抖音本地推花费 ${dt('本地推花费', bd.p)}，订单 ${fmt(bo.b, 'n')} → ${fmt(bo.a, 'n')}，ROI ${fmt(roi.b, 'x')} → ${fmt(roi.a, 'x')}` : ''].filter(Boolean).join('；');
-  if (pm) notes += `<div class="note ice"><b>推广</b>${pm}。</div>`;
-  if (NOTES.length) notes += `<div class="note tip"><b>数据提醒</b>${NOTES.map(esc).join('；')}。</div>`;
+  const okN = CHECKS.filter(c => c.ok).length, chk = `<button class="chk ${NOTES.length ? 'warn' : ''}" data-act="modal:notes">数据检查 ${okN}/${CHECKS.length} 正常${NOTES.length ? `，${NOTES.length} 项要注意` : ''}</button>`;
+  const tg = PROMO.推广通, bdr = PROMO.本地推;
+  // ① 谁好谁差
+  const wrow = (l, s, rows) => rows.length ? `<div class="wrow"><div class="wl">${l}<small>${s}</small></div><div class="wg">${chips(rows)}</div></div>` : '';
+  const c1 = `<div class="chap"><div class="ct"><i>1</i>谁好谁差<span>比整体 × 比上期，分四组；规则在“口径说明”</span></div><div class="card who">
+    ${wrow('门店业绩', '涨跌和整体比', ROWS)}${wrow('美团推广通', '每单推广费', tg)}${wrow('抖音本地推', '每单成本', bdr)}</div></div>`;
+  // ② 差在哪
+  const badS = ROWS.filter(x => x.grp === 'fix' || x.grp === 'warn'), badT = [...tg, ...bdr].filter(x => x.grp === 'fix');
+  const li = (g, who, t) => `<div class="li">${gtag(g)}<div><b class="nw">${who}${t.slice(0, 1)}</b>${t.slice(1)}</div></div>`;
+  const c2 = `<div class="chap"><div class="ct"><i>2</i>差的店差在哪<span>业绩 = 客数 × 客单价；每单推广费 = 点击均价 ÷ 转化率，找出拖后腿的那一环</span></div><div class="grid2">
+    <div class="card"><h3>门店业绩</h3>${badS.length ? badS.map(x => li(x.grp, sLnk(x), '：' + esc(x.why))).join('') : '<div class="empty">没有跑输整体 5 个点以上的店</div>'}</div>
+    <div class="card"><h3>推广</h3>${badT.length ? badT.map(x => li(x.grp, `${x.ch} · ${sLnk(x)}`, '：' + esc(x.why))).join('') : '<div class="empty">没有比整体贵、又没在变好的店</div>'}</div></div></div>`;
+  // ③ 好在哪
+  const goodS = ROWS.filter(x => x.grp === 'keep' && x.rel >= 5).slice(0, 4), cmp = tgCompare();
+  const c3 = `<div class="chap"><div class="ct"><i>3</i>好的店好在哪<span>拿去对照先调的店</span></div><div class="grid2">
+    <div class="card"><h3>门店业绩跑赢整体</h3>${goodS.length ? goodS.map(x => li('keep', sLnk(x), '：' + esc(x.why))).join('') : '<div class="empty">没有跑赢整体 5 个点以上的店</div>'}</div>
+    <div class="card"><h3>推广通：保持组 vs 先调组</h3>${cmp ? `${cmp.html}<p class="say mt">${cmp.say}</p>` : '<div class="empty">这一期没有同时出现保持组和先调组</div>'}</div></div></div>`;
+  // ④ 本周要做的
+  const td = todos();
+  const c4 = `<div class="chap"><div class="ct"><i>4</i>本${unit}要做的<span>按规则自动出的初稿，周会前再补判断</span></div><div class="card todo">
+    ${td.length ? td.map(([g, t]) => `<div class="td">${gtag(g)}<div>${t}</div></div>`).join('') : '<div class="empty">没有要调的，保持</div>'}</div></div>`;
   const kp = (k2, l) => { const x = pr(k2), d = M[k2], nt = !x.ca ? '' : x.ca < D1.length ? `本期只有 ${x.ca}/${D1.length} 天` : x.cb != null && x.cb < D0.length ? `上期只有 ${x.cb}/${D0.length} 天` : '';
     return `<div class="kpi"><div class="k"><span>${l}</span>${d.tip ? `<i>${d.tip}</i>` : ''}</div><div class="v ${x.a == null ? 'na' : ''}">${x.a == null ? '暂无数据' : fmt(x.a, d.f)}</div>
       <div class="p">${x.a == null ? '' : pill(k2, x.p)}<span>${P.pname} ${fmt(x.b, d.f)}</span></div>${nt ? `<div class="nt">${nt}</div>` : ''}${spark(k2)}</div>`; };
   const dayC = (k2, h2) => barChart(D1.map((d, i) => ({ lab: md(d), sub: WK(d), a: V(k2, [d]).c ? V(k2, [d]).v : null, b: D0[i] && V(k2, [D0[i]]).c ? V(k2, [D0[i]]).v : null, ta: `${md(d)} ${WK(d)}`, tb: D0[i] ? `${md(D0[i])} ${WK(D0[i])}` : '' })), { f: M[k2].f, sub: MODE === '周', h: h2, labels: D1.length <= 16, w: CW('half') });
   const lg = `<span class="more legend"><span><i style="background:var(--cur)"></i>${P.name}</span><span><i style="background:var(--prev)"></i>${P.pname}</span></span>`;
   return `<div class="view">
-    <div class="hero"><div class="kick">${P.name} · ${md(P.a)}–${md(P.b)} · ${vsTxt()}</div>
-      <div class="big">${big}</div><div class="what">${what}</div>${notes}
-      <div class="actions"><button class="btn pri" data-act="view:stores">看各门店 <kbd>2</kbd></button><button class="btn" data-act="view:promo">看推广 <kbd>3</kbd></button><button class="btn" data-act="view:trend">看走势 <kbd>4</kbd></button></div></div>
+    <div class="hero"><div class="kick">${P.name} · ${md(P.a)}–${md(P.b)} · ${vsTxt()}${chk}</div>
+      <div class="big">${big}</div><div class="what">${what}</div></div>
+    ${c1}${c2}${c3}${c4}
+    <div class="apx">附表 · 数字<span>周会上不用讲，会后自己核对用</span></div>
     <div class="ksec">门店（小柱子是最近 8 ${unit}，金色是这${unit}）</div>
     <div class="kpis">${kp('业绩', '门店业绩')}${kp('客数', '客数')}${kp('客单价', '客单价')}${kp('新客量', '新客量')}</div>
     <div class="ksec">推广</div>
-    <div class="kpis">${kp('推广通花费', '美团推广通花费')}${kp('美团券', '美团券数')}${kp('本地推花费', '抖音本地推花费')}${kp('本地推ROI', '本地推 ROI')}</div>
+    <div class="kpis">${kp('推广通花费', '美团推广通花费')}${kp('推广通单均', '每单推广费')}${kp('本地推花费', '抖音本地推花费')}${kp('本地推ROI', '本地推 ROI')}</div>
     <div class="grid2 mt">
       <div class="card"><h3>各店业绩比上${unit}<span class="more">点店名看详情</span></h3>${rankList(ROWS)}</div>
       <div class="stack"><div class="card"><h3>每天业绩${lg}</h3><div class="chart">${dayC('业绩', 250)}</div></div>
@@ -510,24 +705,33 @@ function home() {
 function stores() {
   if (!ROWS.length) return '<div class="view"><div class="card empty">这一期没有门店数据</div></div>';
   if (!STORE || !ROWS.find(x => x.st === STORE)) STORE = ROWS[ROWS.length - 1].st;
-  const GL = { up: ['涨了', 'var(--good)'], flat: ['持平', 'var(--muted)'], mid: ['小跌 5–10%', 'var(--badLo)'], down: ['跌超 10%', 'var(--bad)'], na: ['上期没数', 'var(--dim)'] };
-  const list = Object.keys(GL).map(g => { const rs = ROWS.filter(x => x.grp === g); return rs.length ? `<div class="sgroup"><i style="background:${GL[g][1]}"></i>${GL[g][0]} · ${rs.length} 家</div>` +
+  const list = GORD.map(g => { const rs = ROWS.filter(x => x.grp === g); return rs.length ? `<div class="sgroup"><i style="background:${GCOL[g]}"></i>${GRP[g]} · ${rs.length} 家</div>` +
     rs.map(x => `<div class="si ${x.st === STORE ? 'on' : ''}" data-act="store:${esc(x.st)}"><span class="nm">${esc(x.st)}</span>${pill('业绩', x.r.业绩.p)}<span class="v">${fmt(x.r.业绩.a, '¥')}</span></div>`).join('') : ''; }).join('');
   const x = ROWS.find(r => r.st === STORE), r = x.r, m = SD[STORE], h = SHAS[STORE];
   const share = r.业绩.a && pr('业绩').a ? r.业绩.a / pr('业绩').a * 100 : null;
   const mg = (k, l) => `<div class="mg"><div class="k">${l}</div><div class="v">${fmt(r[k].a, M[k].f)}</div><div class="p"><b class="${cls(k, r[k].p)}">${sg(r[k].p)}</b>${P.pname} ${fmt(r[k].b, M[k].f)}</div></div>`;
+  const node = (k, l) => { const v = r[k], d = x.d[k], tot = k === '业绩' ? TOT.业绩 : TOT[k], c = d == null ? '' : d <= LAG ? 'bad' : d >= 5 ? 'good' : '';
+    return `<div class="cn ${c}"><div class="k">${l}</div><div class="v">${fmt(v.a, M[k].f)}</div><div class="p">比上期 <b class="${cls(k, v.p)}">${sg(v.p)}</b></div><div class="p">整体 ${sg(tot.p)}${d != null ? ` · ${d >= 0 ? '跑赢' : '跑输'} ${Math.abs(d).toFixed(0)} 点` : ''}</div></div>`; };
+  const chain = `<div class="card"><h3>业绩拆开看<span class="more">每一环比上期的涨跌，再和整体比；跑输整体 5 个点以上标红</span></h3>
+    <div class="chain">${node('业绩', '业绩')}<span class="op">=</span>${node('客数', '客数')}<span class="op">×</span>${node('客单价', '客单价')}</div>
+    <div class="chain sub"><span class="op sm">客数里</span>${node('新客量', '新客')}${node('美团券', '美团券（引流下单）')}${node('抖音核销', '抖音核销额')}</div></div>`;
+  const pt = PROMO.推广通.find(z => z.st === STORE), pb = PROMO.本地推.find(z => z.st === STORE);
+  const pw = [pt ? `<div class="li">${gtag(pt.grp)}<div><b>推广通</b>：${esc(pt.why)}</div></div>` : '', pb ? `<div class="li">${gtag(pb.grp)}<div><b>本地推</b>：${esc(pb.why)}</div></div>` : ''].join('');
   const wk = series('业绩', 10, m, h), wkk = series('客数', 10, m, h);
   const trend = barChart(wk.map((s, i) => ({ lab: s.p.name, a: s.v, hi: s.cur, ta: `${s.p.name} ${md(s.p.a)}–${md(s.p.b)}，客数 ${fmt(wkk[i].v, 'n')}` })), { f: '¥', h: 220, w: CW('shalf') });
   const daily = barChart(D1.map((d, i) => ({ lab: md(d), sub: WK(d), a: V('业绩', [d], m, h).c ? V('业绩', [d], m, h).v : null, b: D0[i] && V('业绩', [D0[i]], m, h).c ? V('业绩', [D0[i]], m, h).v : null, ta: `${md(d)} ${WK(d)}`, tb: D0[i] ? `${md(D0[i])} ${WK(D0[i])}` : '' })), { f: '¥', sub: MODE === '周', h: 220, labels: D1.length <= 16, w: CW('shalf') });
   const i = ROWS.findIndex(z => z.st === STORE);
-  return `<div class="view"><div class="vh"><h1>门店</h1><span class="sub">${P.name} ${vsTxt()} · 按业绩变化排 · ↑ ↓ 换店</span></div>
+  return `<div class="view"><div class="vh"><h1>门店</h1><span class="sub">${P.name} ${vsTxt()} · 按四组排 · ↑ ↓ 换店</span></div>
     <div class="sv"><div class="card slist">${list}</div>
     <div class="stack">
-      <div class="shero"><div class="nm">${esc(STORE)}</div>
+      <div class="shero"><div class="nm">${esc(STORE)} ${gtag(x.grp)}</div>
         <div class="row"><span class="yj">${fmt(r.业绩.a, '¥')}</span>${pill('业绩', r.业绩.p)}<span class="vs">${P.pname} ${fmt(r.业绩.b, '¥')}${share ? ` · 占全公司 ${share.toFixed(1)}%` : ''} · 涨跌排第 ${i + 1}/${ROWS.length}</span></div>
         <div class="why">${esc(x.why) || '—'}</div></div>
+      ${chain}
+      ${pw ? `<div class="card"><h3>这家店的推广<span class="more">每单成本比整体 × 比上期</span></h3>${pw}</div>` : ''}
+      <div class="apx">附表<span>会后核对用</span></div>
       <div class="card"><h3>门店经营</h3><div class="mgrid">${mg('客数', '客数（技师服务）')}${mg('客单价', '客单价')}${mg('新客量', '新客量')}${mg('开充卡现金', '开充卡现金')}${mg('耗卡金', '耗卡金')}${mg('抖音核销', '抖音到店核销')}${mg('美团引流核销', '美团引流核销')}${mg('美团券', '美团券数')}</div></div>
-      <div class="card"><h3>这家店的推广</h3><div class="mgrid">${mg('推广通花费', '美团推广通花费')}${mg('推广通订单', '推广通带来的单')}${mg('推广通单均', '每单推广费')}${mg('美团回报', '美团回报（核销÷花费）')}${mg('本地推花费', '抖音本地推花费')}${mg('本地推订单', '本地推订单')}${mg('本地推成交', '本地推成交额')}${mg('本地推ROI', '本地推 ROI')}</div></div>
+      <div class="card"><h3>推广数字</h3><div class="mgrid">${mg('推广通花费', '美团推广通花费')}${mg('推广通订单', '推广通带来的单')}${mg('推广通单均', '每单推广费')}${mg('推广通转化率', '点击转化率')}${mg('本地推花费', '抖音本地推花费')}${mg('本地推订单', '本地推订单')}${mg('本地推成交', '本地推成交额')}${mg('本地推ROI', '本地推 ROI')}</div></div>
       <div class="grid2"><div class="card"><h3>最近 10 ${P.unit}业绩</h3><div class="chart">${trend}</div></div>
         <div class="card"><h3>每天业绩<span class="more legend"><span><i style="background:var(--cur)"></i>${P.name}</span><span><i style="background:var(--prev)"></i>${P.pname}</span></span></h3><div class="chart">${daily}</div></div></div>
     </div></div></div>`;
@@ -537,10 +741,17 @@ function promo() {
   const fsx = (k, l) => { const x = pr(k); return `<div class="fs"><div class="k">${l}</div><div class="v">${fmt(x.a, M[k].f)}</div><div class="p">${dt(k, x.p)} · ${P.pname} ${fmt(x.b, M[k].f)}</div></div>`; };
   const tp = pr('推广通花费'), q = pr('美团券'), o = pr('推广通订单'), bd = pr('本地推花费'), bo = pr('本地推订单'), roi = pr('本地推ROI'), lv = pr('直播投放花费'), lg = pr('直播成交'), vd = pr('视频带单');
   const cov = k => { const x = pr(k); return x.ca && x.ca < D1.length ? `（本期只有 ${x.ca}/${D1.length} 天有数）` : x.cb != null && x.cb < D0.length ? `（上期只有 ${x.cb}/${D0.length} 天有数，只作参考）` : ''; };
-  const say1 = tp.a == null ? '这一期没有推广通数据。' : `花费 ${sg(tp.p)}，推广通带来的单 ${sg(o.p)}，全店美团券 ${sg(q.p)}。${(o.p ?? 0) > (tp.p ?? 0) + 5 ? '花得少、单反而多，效率在变好。' : (o.p ?? 0) < (tp.p ?? 0) - 10 ? '单掉得比花费多，效率在变差。' : ''}${cov('推广通花费')}`;
-  const say2 = bd.a == null ? '这一期没有本地推数据。' : `花费 ${sg(bd.p)}，订单 ${sg(bo.p)}，ROI ${fmt(roi.b, 'x')} → ${fmt(roi.a, 'x')}。${(roi.p ?? 0) < -10 ? '每花 1 块钱带来的成交在变少。' : (roi.p ?? 0) > 10 ? '每花 1 块钱带来的成交在变多。' : ''}${cov('本地推花费')}`;
+  const tg = PROMO.推广通, bdr = PROMO.本地推, cnt = rows => GORD.filter(g => g !== 'na').map(g => { const n = rows.filter(x => x.grp === g).length; return n ? `${GRP[g]} ${n} 家` : ''; }).filter(Boolean).join('、');
+  const cv = pr('推广通转化率'), cc = pr('推广通点击均价'), cp = pr('推广通单均');
+  let say1 = tp.a == null ? '这一期没有推广通数据。' : `每单推广费 ${fmt(cp.b, '¥0')} → ${fmt(cp.a, '¥0')}（${sg(cp.p)}）`;
+  if (cp.p != null && cv.p != null && cc.p != null && Math.abs(cp.p) >= 5) say1 += `，${Math.abs(Math.log(1 + cv.p / 100)) >= Math.abs(Math.log(1 + cc.p / 100)) ? `主要是点击转化率 ${sg(cv.p)}（${fmt(cv.a, '%')}）` : `主要是点击均价 ${sg(cc.p)}（${fmt(cc.a, '¥2')}）`}`;
+  if (tg.length) say1 += `。${tg.length} 家店里${cnt(tg)}。`;
+  say1 += cov('推广通花费');
+  const say2 = bd.a == null ? '这一期没有本地推数据。' : `每单成本 ${fmt(pr('本地推单均').b, '¥0')} → ${fmt(pr('本地推单均').a, '¥0')}，ROI ${fmt(roi.b, 'x')} → ${fmt(roi.a, 'x')}（全域 ROI 含自然单，偏高）。${bdr.length ? `${bdr.length} 家店里${cnt(bdr)}。` : ''}${cov('本地推花费')}`;
   const say3 = `直播投放花费 ${fmt(lv.a, '¥')}（${sg(lv.p)}），直播成交 ${fmt(lg.a, '¥')}（${sg(lg.p)}）；短视频带单 ${fmt(vd.a, '¥')}（${sg(vd.p)}）。直播投放是官方号账号级，不分门店。${cov('直播投放花费')}`;
-  const PC = [['推广通花费', '推广通花费'], ['推广通订单', '推广通单'], ['推广通单均', '每单推广费'], ['美团券', '美团券'], ['美团回报', '美团回报'], ['本地推花费', '本地推花费'], ['本地推订单', '本地推单'], ['本地推ROI', '本地推 ROI']];
+  const why = rows => { const xs = rows.filter(x => x.grp !== 'keep' && x.grp !== 'na'); return xs.length ? `<div class="whys">${xs.map(x => `<div class="li">${gtag(x.grp)}<div><b class="nw">${sLnk(x)}：</b>${esc(x.why)}</div></div>`).join('')}</div>` : ''; };
+  const cmp = tgCompare();
+  const PC = [['推广通花费', '推广通花费'], ['推广通订单', '推广通单'], ['推广通单均', '每单推广费'], ['推广通点击率', '点击率'], ['推广通点击均价', '点击均价'], ['推广通转化率', '转化率'], ['美团券', '美团券'], ['本地推花费', '本地推花费'], ['本地推订单', '本地推单'], ['本地推ROI', '本地推 ROI']];
   const rows = [...ROWS].sort((a, b) => (PSORT.desc ? -1 : 1) * ((a.r[PSORT.k].a ?? -1e12) - (b.r[PSORT.k].a ?? -1e12)));
   const cell = (k, x) => { const c = cls(k, x.p, 20); return `<td>${fmt(x.a, M[k].f)}<small class="${c === 'fl' ? 'fl' : c.split(' ')[0] + ' lo'}">${sg(x.p)}</small></td>`; };   // 各店推广数小、每周波动大：20% 以内灰，超过也只用浅色
   const tbl = `<table class="tbl"><thead><tr><th>门店</th>${PC.map(([k, l]) => `<th data-act="psort:${k}" class="${PSORT.k === k ? 'on' : ''}">${l}${PSORT.k === k ? (PSORT.desc ? ' ↓' : ' ↑') : ''}</th>`).join('')}</tr></thead><tbody>
@@ -548,11 +759,17 @@ function promo() {
     <tr class="tot"><td>合计</td>${PC.map(([k]) => cell(k, pr(k))).join('')}</tr></tbody></table>`;
   const ws = series('推广通花费', 10), wb = series('本地推花费', 10);
   const spend = barChart(ws.map((s, i) => ({ lab: s.p.name, a: wb[i].v, b: s.v, hi: false, ta: `${s.p.name} 本地推`, tb: `${s.p.name} 推广通` })), { f: '¥', h: 220, col: 'var(--cur)', cost: 1 });
-  return `<div class="view"><div class="vh"><h1>推广</h1><span class="sub">${P.name} ${vsTxt()}</span></div>
-    <div class="card ch"><h3>美团推广通</h3><p class="say">${say1}</p><div class="flow">${fsx('推广通花费', '花费')}${fsx('推广通订单', '推广通带来的单')}${fsx('推广通单均', '每单推广费')}${fsx('美团券', '全店美团券（含自然流量）')}</div></div>
-    <div class="card ch"><h3>抖音本地推（门店全域）</h3><p class="say">${say2}</p><div class="flow">${fsx('本地推花费', '花费')}${fsx('本地推订单', '订单')}${fsx('本地推成交', '成交额（下单）')}${fsx('本地推ROI', 'ROI（成交÷花费）')}</div></div>
+  const alg = `<span class="more legend"><span><i style="background:var(--panel);border:1.5px solid var(--muted)"></i>上期</span><span><i style="background:var(--bad)"></i>本期（箭头）</span><span><i style="background:var(--gold2)"></i>整体</span></span>`;
+  return `<div class="view"><div class="vh"><h1>推广</h1><span class="sub">${P.name} ${vsTxt()} · 每单成本比整体 × 比上期分四组</span></div>
+    <div class="card ch"><h3>美团推广通</h3><p class="say">${say1}</p>
+      <div class="flow f5">${fsx('推广通花费', '花费')}${fsx('推广通点击率', '点击率（点击 ÷ 曝光）')}${fsx('推广通点击均价', '点击均价')}${fsx('推广通转化率', '点击转化率（单 ÷ 点击）')}${fsx('推广通单均', '每单推广费 = 点击均价 ÷ 转化率')}</div>
+      <h3 class="mt">各店每单推广费${alg}</h3><div class="chart">${arrowChart(tg, cp.a, '¥0')}</div>${why(tg)}
+      ${cmp ? `<h3 class="mt">好的店好在哪：保持组 vs 先调组</h3><div class="grid2"><div>${cmp.html}</div><p class="say">${cmp.say}</p></div>` : ''}</div>
+    <div class="card ch"><h3>抖音本地推（门店全域）</h3><p class="say">${say2}</p><div class="flow">${fsx('本地推花费', '花费')}${fsx('本地推订单', '订单')}${fsx('本地推单均', '每单成本')}${fsx('本地推ROI', 'ROI（成交÷花费）')}</div>
+      <h3 class="mt">各店每单成本${alg}</h3><div class="chart">${arrowChart(bdr, pr('本地推单均').a, '¥0')}</div>${why(bdr)}</div>
     <div class="card ch"><h3>抖音直播和短视频</h3><p class="say">${say3}</p><div class="flow">${fsx('直播投放花费', '直播投放花费')}${fsx('直播成交', '直播成交额')}${fsx('视频带单', '短视频带单额')}${fsx('抖音核销', '抖音到店核销（全店）')}</div></div>
-    <div class="card ch"><h3>各店推广<span class="more">小字是比 ${P.pname}；点表头排序，点店名看详情</span></h3><div class="tw">${tbl}</div></div>
+    <div class="apx">附表<span>会后核对用；点表头排序，点店名看详情</span></div>
+    <div class="card ch"><h3>各店推广<span class="more">小字是比 ${P.pname}</span></h3><div class="tw">${tbl}</div></div>
     <div class="card"><h3>最近 10 ${P.unit}推广花费<span class="more legend"><span><i style="background:var(--prev)"></i>美团推广通</span><span><i style="background:var(--cur)"></i>抖音本地推</span></span></h3><div class="chart">${spend}</div></div>
     </div>`;
 }
@@ -585,13 +802,16 @@ function prod() {
 function modal(kind) {
   const it = (a, b) => `<div class="it"><b>${a}</b>${b}</div>`;
   $('mbox').innerHTML = kind === 'notes'
-    ? `<h2>数据提醒</h2><p class="lead">${P.name}（${md(P.a)}–${md(P.b)}）${vsTxt()}</p>${NOTES.length ? NOTES.map(t => it('·', esc(t))).join('') : it('·', '这一期数据齐全，没有发现异常。')}`
+    ? `<h2>数据检查</h2><p class="lead">${P.name}（${md(P.a)}–${md(P.b)}）${vsTxt()}。“要注意”的那几项，涨跌只作参考。</p>${CHECKS.map(c => `<div class="it"><b class="${c.ok ? 'ok' : 'no'}">${c.ok ? '正常' : '要注意'}</b>${esc(c.name)}：${esc(c.detail)}</div>`).join('')}`
     : `<h2>口径说明</h2><p class="lead">数据来自飞书运营工作台的“日·”表（${md(FIRST)}–${md(LAST)}），门店系统的数以系统原件为准。</p>
       ${it('业绩', '现金总实收 - 开充卡现金 + 耗卡金（门店 PK 报表）。耗赠金是送的，不算业绩。')}
       ${it('客数', '管理数据看板的技师服务客数（指定 + 非指定）。客单价 = 业绩 ÷ 客数。接待量从 11/16 起每家店多算约 2 成，不用。')}
       ${it('美团券', '美团引流下单券数，不含十次卡、储值卡、会员卡、折扣卡；核销同样剔除。美团回报 = 美团引流核销 ÷ 推广通花费（含自然流量带来的单）。')}
       ${it('推广通', '推广通带来的单 = 推广通后台算到广告头上的订单；每单推广费 = 花费 ÷ 这些单。')}
       ${it('本地推', '巨量本地推「门店全域」：成交额是下单金额，不是核销；ROI = 成交 ÷ 花费。直播投放是官方号账号级，不分门店。')}
+      ${it('四组', `门店业绩：各店规模不同，不比高低，拿涨跌幅和整体比，差 5 个点以上算“跑输”。先调 = 本期、上期都跑输；预警 = 本期刚跑输；盯着 = 上期跑输、本期跑赢了；保持 = 都没跑输。`)}
+      ${it('四组（推广）', `推广通、本地推按每单成本分（这一期花不到 ¥${MINSP} 的店不分；比整体贵 10% 以内算持平）：先调 = 比整体贵、而且没在变好；盯着 = 比整体贵、但比上期便宜 10% 以上；预警 = 不比整体贵、但比上期贵 10% 以上；保持 = 不比整体贵、也没变差。花了钱一单没出的直接算先调。`)}
+      ${it('拆环', '业绩 = 客数 × 客单价，客数再看新客、美团券、抖音核销哪个跑输；推广通每单推广费 = 点击均价 ÷ 点击转化率，拆开看是点击贵了还是点进来不下单。分法借美团推广通周报。')}
       ${it('对比', '按周：比上一周（星期对齐）；没过完的周比上周同样几天。按月：比上个整月；没过完的月比上月同日期。')}
       ${it('颜色', '绿 = 变好，红 = 变差，灰 = 花费或变化不到 3%。每单推广费越低越好。')}
       ${it('更新', '让 Claude 说“刷新网页看板”。')}`;
