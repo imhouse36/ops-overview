@@ -229,7 +229,14 @@ main{min-width:0;padding:26px 32px 70px}
 .td .gtag{flex:none}
 .apx{margin:34px 2px 10px;padding-top:14px;border-top:1px dashed var(--line2);font-family:var(--serif);font-size:18px;font-weight:700;color:var(--text2);display:flex;gap:12px;align-items:baseline}
 .apx span{font-family:var(--sans);font-size:12.5px;font-weight:400;color:var(--muted)}
-.say.mt{margin-top:12px} .card h3.mt{margin-top:24px} .nw{white-space:nowrap}
+.say.mt{margin-top:12px}
+.wkbox{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+.wkbox .lab{margin-bottom:4px}
+.wkbox a,.wkbox .todo-wk{display:flex;justify-content:space-between;padding:6px 10px;border-radius:8px;font-size:13.5px;color:var(--text2);text-decoration:none;border:1px solid var(--line)}
+.wkbox a:hover{border-color:var(--gold2);color:var(--gold)}
+.wkbox .todo-wk{color:var(--dim);border-style:dashed}
+.wkbox span{font-size:12px}
+.wkl{color:var(--gold);text-decoration:none;font-size:13px} .wkl:hover{text-decoration:underline} .card h3.mt{margin-top:24px} .nw{white-space:nowrap}
 .tbl.cmp td,.tbl.cmp th{cursor:default}
 .tbl.cmp tbody tr:hover td{background:none}
 .whys{margin-top:8px}
@@ -276,6 +283,7 @@ main{min-width:0;padding:26px 32px 70px}
     <div class="stats" id="stats"></div>
     <nav class="nav" id="nav"></nav>
     <div class="railfoot">
+      <div class="wkbox" id="wkbox"></div>
       <div class="row"><button class="ghost" data-act="modal:rules">口径说明</button><button class="ghost" id="noteBtn" data-act="modal:notes">数据提醒</button></div>
       <div class="upd" id="upd"></div>
     </div>
@@ -582,6 +590,7 @@ function rail() {
   $('nav').innerHTML = VIEWS.map(([v, l, ic], i) => `<button class="${v === VIEW ? 'on' : ''}" data-act="view:${v}"><span class="ic">${ic}</span>${l}${v === 'stores' && bad ? `<span class="cnt" title="先调的店（连续两期跑输整体）">${bad}</span>` : ''}<kbd>${i + 1}</kbd></button>`).join('');
   $('noteBtn').textContent = NOTES.length ? `数据提醒 ${NOTES.length}` : '数据提醒'; $('noteBtn').classList.toggle('warn', NOTES.length > 0);
   $('bsub').textContent = `${STORES.length} 家店 · 数据到 ${md(LAST)}`;
+  $('wkbox').innerHTML = `<div class="lab">细分周报</div>` + WEEKLY.map(([n, l]) => HASWK(n) ? `<a href="${WKURL(n)}" target="_blank">${l}<span>→</span></a>` : `<span class="todo-wk">${l}<span>在做</span></span>`).join('');
   $('upd').textContent = `拉取于 ${D.生成时间.slice(5).replace('-', '/')} · ← → 翻期 · 1–5 换页`;
 }
 
@@ -615,6 +624,10 @@ function arrowChart(rows, o, f) {
   if (o) g += `<line x1="${X(o)}" x2="${X(o)}" y1="${T - 6}" y2="${H - 2}" stroke="var(--gold2)" stroke-dasharray="4 4"/><text x="${X(o)}" y="${T - 12}" text-anchor="middle" font-size="12" fill="var(--gold)">整体 ${fmt(o, f)}</text>`;
   return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
 }
+// 细分周报（12-17 起，每个板块一份，照美团推广通周报的四章做）：周报/<板块>/index.html，web_dash.py 把已生成的列进 D.WK
+const WEEKLY = [['美团推广通', '美团推广通'], ['美团团购', '美团团购'], ['抖音本地推', '抖音本地推'], ['抖音直播', '抖音直播'], ['门店经营', '门店经营']];
+const HASWK = n => (D.WK || []).includes(n), WKURL = n => `周报/${encodeURIComponent(n)}/index.html`;
+const wkLink = n => HASWK(n) ? `<a class="wkl" href="${WKURL(n)}" target="_blank">${n}周报 →</a>` : '';
 const sLnk = x => `<button class="lnk" data-act="store:${esc(x.st)}">${esc(short(x.st))}</button>`;
 const chips = rows => GORD.filter(g => g !== 'na').map(g => { const xs = rows.filter(x => x.grp === g); return xs.length ? `<div class="gl">${gtag(g, xs.length)}<span>${xs.map(sLnk).join('、')}</span></div>` : ''; }).join('');
 // 好店 vs 先调的店：推广通各环节合计比
@@ -761,13 +774,13 @@ function promo() {
   const spend = barChart(ws.map((s, i) => ({ lab: s.p.name, a: wb[i].v, b: s.v, hi: false, ta: `${s.p.name} 本地推`, tb: `${s.p.name} 推广通` })), { f: '¥', h: 220, col: 'var(--cur)', cost: 1 });
   const alg = `<span class="more legend"><span><i style="background:var(--panel);border:1.5px solid var(--muted)"></i>上期</span><span><i style="background:var(--bad)"></i>本期（箭头）</span><span><i style="background:var(--gold2)"></i>整体</span></span>`;
   return `<div class="view"><div class="vh"><h1>推广</h1><span class="sub">${P.name} ${vsTxt()} · 每单成本比整体 × 比上期分四组</span></div>
-    <div class="card ch"><h3>美团推广通</h3><p class="say">${say1}</p>
+    <div class="card ch"><h3>美团推广通<span class="more">${wkLink('美团推广通')}</span></h3><p class="say">${say1}</p>
       <div class="flow f5">${fsx('推广通花费', '花费')}${fsx('推广通点击率', '点击率（点击 ÷ 曝光）')}${fsx('推广通点击均价', '点击均价')}${fsx('推广通转化率', '点击转化率（单 ÷ 点击）')}${fsx('推广通单均', '每单推广费 = 点击均价 ÷ 转化率')}</div>
       <h3 class="mt">各店每单推广费${alg}</h3><div class="chart">${arrowChart(tg, cp.a, '¥0')}</div>${why(tg)}
       ${cmp ? `<h3 class="mt">好的店好在哪：保持组 vs 先调组</h3><div class="grid2"><div>${cmp.html}</div><p class="say">${cmp.say}</p></div>` : ''}</div>
-    <div class="card ch"><h3>抖音本地推（门店全域）</h3><p class="say">${say2}</p><div class="flow">${fsx('本地推花费', '花费')}${fsx('本地推订单', '订单')}${fsx('本地推单均', '每单成本')}${fsx('本地推ROI', 'ROI（成交÷花费）')}</div>
+    <div class="card ch"><h3>抖音本地推（门店全域）<span class="more">${wkLink('抖音本地推')}</span></h3><p class="say">${say2}</p><div class="flow">${fsx('本地推花费', '花费')}${fsx('本地推订单', '订单')}${fsx('本地推单均', '每单成本')}${fsx('本地推ROI', 'ROI（成交÷花费）')}</div>
       <h3 class="mt">各店每单成本${alg}</h3><div class="chart">${arrowChart(bdr, pr('本地推单均').a, '¥0')}</div>${why(bdr)}</div>
-    <div class="card ch"><h3>抖音直播和短视频</h3><p class="say">${say3}</p><div class="flow">${fsx('直播投放花费', '直播投放花费')}${fsx('直播成交', '直播成交额')}${fsx('视频带单', '短视频带单额')}${fsx('抖音核销', '抖音到店核销（全店）')}</div></div>
+    <div class="card ch"><h3>抖音直播和短视频<span class="more">${wkLink('抖音直播')}</span></h3><p class="say">${say3}</p><div class="flow">${fsx('直播投放花费', '直播投放花费')}${fsx('直播成交', '直播成交额')}${fsx('视频带单', '短视频带单额')}${fsx('抖音核销', '抖音到店核销（全店）')}</div></div>
     <div class="apx">附表<span>会后核对用；点表头排序，点店名看详情</span></div>
     <div class="card ch"><h3>各店推广<span class="more">小字是比 ${P.pname}</span></h3><div class="tw">${tbl}</div></div>
     <div class="card"><h3>最近 10 ${P.unit}推广花费<span class="more legend"><span><i style="background:var(--prev)"></i>美团推广通</span><span><i style="background:var(--cur)"></i>抖音本地推</span></span></h3><div class="chart">${spend}</div></div>
