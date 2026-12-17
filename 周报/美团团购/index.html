@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>美团团购周报</title>
+<style>
+body{margin:0;background:#f4f5f7;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#1f2430}
+#gate{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px}
+#gate form{background:#fff;box-shadow:0 0 0 1px #e4e7ec,0 8px 30px rgba(0,0,0,.08);border-radius:16px;padding:28px 26px;width:100%;max-width:340px}
+#gate h1{font-size:20px;margin:0 0 4px} #gate p{color:#6b7280;font-size:13.5px;margin:0 0 16px}
+#gate input{box-sizing:border-box;width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid #d0d5dd}
+#gate button{margin-top:12px;width:100%;font:inherit;font-size:15px;font-weight:600;padding:10px;border:0;border-radius:10px;background:#1f2430;color:#fff;cursor:pointer}
+#gate .err{color:#c0392b;font-size:13px;margin-top:8px;min-height:18px} [hidden]{display:none!important}
+</style></head><body>
+<div id="gate" hidden><form id="gateForm"><h1>美团团购周报</h1><p>请输入查看密码（和运营总览同一个），这台设备之后会记住。</p>
+<input id="gatePw" type="password" autocomplete="current-password" placeholder="密码"><button type="submit">进入</button><div class="err" id="gateErr"></div></form></div>
+<script>
+// 细分周报的加密外壳：解开 page.enc 得到整页 HTML 再写进来；密码和运营总览共用（同一个网址下的 localStorage）
+(async () => {
+  const enc = await fetch('page.enc?v=' + Date.now(), { cache: 'no-store' }).then(r => r.json());
+  const b = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  async function open(pw) {
+    try {
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+      const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b(enc.s), iterations: enc.n, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b(enc.i) }, key, b(enc.c)));
+    } catch (e) { return null; }
+  }
+  const show = h => { document.open(); document.write(h); document.close(); };
+  let saved = null; try { saved = localStorage.getItem('dashpw'); } catch (e) {}
+  if (saved) { const h = await open(saved); if (h) return show(h); }
+  const g = document.getElementById('gate'); g.hidden = false; document.getElementById('gatePw').focus();
+  document.getElementById('gateForm').onsubmit = async e => {
+    e.preventDefault(); const pw = document.getElementById('gatePw').value.trim(), err = document.getElementById('gateErr');
+    err.textContent = '解锁中…'; const h = await open(pw);
+    if (!h) { err.textContent = '密码不对，再试一次'; return; }
+    try { localStorage.setItem('dashpw', pw); } catch (e) {}
+    show(h);
+  };
+})();
+</script></body></html>
